@@ -12,7 +12,7 @@ include "root" {
 # Include the module
 # --------------------------------------------------------------------------------------------------
 terraform {
-    source = "../../../modules//pipelines"
+    source = "../../../cloud_build"
 }
 
 # --------------------------------------------------------------------------------------------------
@@ -22,17 +22,17 @@ inputs = {
   apps_to_docker_build = [
     {
       app_name   = "atlantis-custom"
-      branch     = "refs/heads/master"
+      branch     = "^master"
       dockerfile = "./Dockerfile"
-      registry   = "gcr.io/tcinc-dev/kps/"
+      registry   = "gcr.io/tcinc-dev/kps"
       repository = "bitbucket_tcinc_kps-deployment"
     },
     {
       # to-do: this one must be moved to kps-basic-package repository once we have Atlantis up and running.
       app_name   = "developer-tools"
-      branch     = "refs/heads/master"
+      branch     = "^master"
       dockerfile = "./Dockerfile"
-      registry   = "gcr.io/tcinc-dev/kps/"
+      registry   = "gcr.io/tcinc-dev/kps"
       repository = "bitbucket_tcinc_iac-developer-tools"
     }
   ]

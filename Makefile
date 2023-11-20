@@ -13,6 +13,9 @@ SCRIPT := scripts/manage_sa_bucket.sh
 # Root directory
 ROOT := ${CURDIR}
 
+# Env dirs
+STAGE_DIR := $(ROOT)/environments/staging
+PROD_DIR := $(ROOT)/environments/prod
 
 .DEFAULT_GOAL := help
 
@@ -74,3 +77,27 @@ delete-all: ## Delete Service Account and GCS Bucket within GCP. Usage `make del
 .PHONY: validate-bins
 validate-bins: ## Validate if required binaries are installed in the system. Usage `make validate-bins`.
 	$(call execute_script,validate-bins)
+
+.PHONY: infra-stage-plan
+infra-stage-plan: ## Run terragrunt plan against staging environment
+	@terragrunt --terragrunt-working-dir $(STAGE_DIR) run-all plan
+
+.PHONY: infra-stage-apply
+infra-stage-apply: ## Run terragrunt plan against staging environment
+	@terragrunt --terragrunt-working-dir $(STAGE_DIR) run-all apply
+
+.PHONY: infra-stage-destroy
+infra-stage-destroy: ## Run terragrunt plan against staging environment
+	@terragrunt --terragrunt-working-dir $(STAGE_DIR) run-all destroy
+
+.PHONY: infra-prod-plan
+infra-prod-plan: ## Run terragrunt plan against prod environment
+	@terragrunt --terragrunt-working-dir $(PROD_DIR) run-all plan
+
+.PHONY: infra-prod-apply
+infra-prod-apply: ## Run terragrunt plan against prod environment
+	@terragrunt --terragrunt-working-dir $(PROD_DIR) run-all apply
+
+.PHONY: infra-prod-destroy
+infra-prod-destroy: ## Run terragrunt plan against prod environment
+	@terragrunt --terragrunt-working-dir $(PROD_DIR) run-all destroy
