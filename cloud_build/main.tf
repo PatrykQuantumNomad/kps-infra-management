@@ -17,7 +17,7 @@ resource "google_cloudbuild_trigger" "docker_build_app_triggers" {
   }
 
   git_file_source {
-    path      = "cloudbuild.yml"
+    path      = "cloudbuild.yaml"
     repo_type = "CLOUD_SOURCE_REPOSITORIES"
   }
 
