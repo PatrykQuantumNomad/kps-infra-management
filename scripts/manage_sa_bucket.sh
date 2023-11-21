@@ -23,11 +23,11 @@ fi
 source "$(pwd)/.env"
 
 
-COMMANDS="gcloud gsutil"
-SA_DESCRIPTION="Service account that will allow us to create GCP resources through Terraform."
-SA_DISPLAY_NAME="Kps service account"
-SA_EMAIL="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
-LOG_FILE=~/manage_sa_bucket.log
+commands="gcloud gsutil"
+sa_description="Service account that will allow us to create GCP resources through Terraform."
+sa_display_name="Kps service account"
+sa_email="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
+readonly log_file=~/manage_sa_bucket.log
 
 # -----------------------------------------------------------------------------
 # Function: init_gcloud
@@ -63,11 +63,11 @@ log() {
     local message_type="$2"
 
     if [[ "$message_type" == "INFO" ]]; then
-        echo -e "\033[32m[INFO] $message\033[0m" | tee -a $LOG_FILE
+        echo -e "\033[32m[INFO] $message\033[0m" | tee -a $log_file
     elif [[ "$message_type" == "ERROR" ]]; then
-        echo -e "\033[31m[ERROR] $message\033[0m" | tee -a $LOG_FILE
+        echo -e "\033[31m[ERROR] $message\033[0m" | tee -a $log_file
     else
-        echo -e "\033[31m[ERROR] While calling log function set INFO|ERROR as second parameter.\033[0m" | tee -a $LOG_FILE
+        echo -e "\033[31m[ERROR] While calling log function set INFO|ERROR as second parameter.\033[0m" | tee -a $log_file
     fi
 }
 
@@ -82,7 +82,7 @@ log() {
 # -----------------------------------------------------------------------------
 validate_commands() {
     log "Checking if commands are installed...." INFO
-    for bin in $COMMANDS; do
+    for bin in $commands; do
         if ! command -v $bin &> /dev/null; then
             log "$bin could not be found in the PATH, install it before running this script." ERROR
             exit 127
@@ -104,10 +104,10 @@ validate_commands() {
 #
 # -----------------------------------------------------------------------------
 service_account_exists() {
-    if gcloud iam service-accounts describe "$SA_EMAIL" &> /dev/null; then
-        log "Service account '$SA_EMAIL' exists." INFO
+    if gcloud iam service-accounts describe "$sa_email" &> /dev/null; then
+        log "Service account '$sa_email' exists." INFO
     else
-        log "Service account '$SA_EMAIL' does not exist. Let's create it!" INFO
+        log "Service account '$sa_email' does not exist. Let's create it!" INFO
         return 1
     fi
 }
@@ -130,8 +130,8 @@ create_service_account() {
         log "Creating service account...." INFO
         # Create service account
         gcloud iam service-accounts create $SA_NAME \
-            --description="$SA_DESCRIPTION" \
-            --display-name="$SA_DISPLAY_NAME"
+            --description="$sa_description" \
+            --display-name="$sa_display_name"
     fi
 
 }
@@ -154,7 +154,7 @@ role_is_bound() {
     gcloud projects get-iam-policy "$PROJECT_ID" --flatten="bindings[]" \
         --format='table(bindings.role,bindings.members)' \
         | grep "$role" \
-        | grep "$SA_EMAIL" > /dev/null
+        | grep "$sa_email" > /dev/null
 }
 
 # -----------------------------------------------------------------------------
@@ -172,14 +172,14 @@ bind_roles_to_service_account() {
     for role in $ROLES_TO_BIND; do
         # Check if the role is already assigned to the service account
         if role_is_bound $role; then
-            log "$role is already assigned to $SA_EMAIL." INFO
+            log "$role is already assigned to $sa_email." INFO
         else
             # Bind the role to the service account
             gcloud projects add-iam-policy-binding $PROJECT_ID \
-                --member="serviceAccount:$SA_EMAIL" \
+                --member="serviceAccount:$sa_email" \
                 --role="$role" \
                 --quiet
-            log "$role binded to $SA_EMAIL." INFO
+            log "$role binded to $sa_email." INFO
         fi
     done
 }
@@ -195,11 +195,11 @@ bind_roles_to_service_account() {
 #
 # -----------------------------------------------------------------------------
 download_service_account_key() {
-    local SA_CREDS="${SA_KEY_PATH}/${SA_NAME}.json"
+    local sa_creds="${SA_KEY_PATH}/${SA_NAME}.json"
 
     log "Downloading service account key..." INFO
-    if gcloud iam service-accounts keys create "${SA_CREDS}" \
-        --iam-account "${SA_EMAIL}"; then
+    if gcloud iam service-accounts keys create "${sa_creds}" \
+        --iam-account "${sa_email}"; then
         log "Service account key downloaded succesfully" INFO
     else
         log "Failed to download the service account key." ERROR
@@ -216,19 +216,19 @@ download_service_account_key() {
 #
 # -----------------------------------------------------------------------------
 delete_service_account() {
-    local SA_PATH=$SA_KEY_PATH/$SA_NAME.json
+    local sa_path="${SA_KEY_PATH}/${SA_NAME}.json"
 
-    if ! gcloud iam service-accounts describe $SA_EMAIL &> /dev/null; then
-        log "\033[1;31m Service account $SA_EMAIL does not exist. \033[0m"
+    if ! gcloud iam service-accounts describe $sa_email &> /dev/null; then
+        log "\033[1;31m Service account $sa_email does not exist. \033[0m"
         exit 2
     fi
     # Delete the service account
-    gcloud iam service-accounts delete $SA_EMAIL
+    gcloud iam service-accounts delete $sa_email
     log "\033[32mService account deleted.\033[0m"
 
     # Delete the key file
-    if [[ -f $SA_PATH ]]; then
-        rm $SA_PATH
+    if [[ -f $sa_path ]]; then
+        rm $sa_path
         log "\033[32mService account key removed.\033[0m]"
     fi
 }

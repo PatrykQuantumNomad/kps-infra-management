@@ -1,9 +1,9 @@
 {
-    "rule":
-      [
-        {
-          "action": {"type": "Delete"},
-          "condition": {"numNewerVersions": 3}
-        }
-      ]
-  }
+  "rule":
+    [
+      {
+        "action": {"type": "Delete"},
+        "condition": {"numNewerVersions": 3}
+      }
+    ]
+}

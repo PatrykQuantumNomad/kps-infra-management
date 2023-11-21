@@ -4,11 +4,13 @@
 # Date: 2023-10-31
 # -----------------------------------------------------------------------------
 
+# VARIABLES
+
 # Use bash shell
 SHELL := /usr/bin/env bash
 
 # Script to be run
-SCRIPT := scripts/manage_sa_bucket.sh
+INIT_SCRIPT := scripts/manage_sa_bucket.sh
 
 # Root directory
 ROOT := ${CURDIR}
@@ -17,21 +19,27 @@ ROOT := ${CURDIR}
 STAGE_DIR := $(ROOT)/environments/staging
 PROD_DIR := $(ROOT)/environments/prod
 
-.DEFAULT_GOAL := help
+# Terraform minimal version to use with this deployment
+TF_MIN_VERSION := "1.5.2"
 
-# Function to execute script with error handling
+# FUNCTIONS
+
+# To execute script with error handling
 define execute_script
-    @bash $(ROOT)/$(SCRIPT) $(1) || { echo "Error executing script: $(1)"; exit 1; }
+    @bash $(ROOT)/$(INIT_SCRIPT) $(1) || { echo "Error executing script: $(1)"; exit 1; }
 endef
 
+# To execute terragrunt commands against folders
+define execute_terragrunt
+	@terragrunt --terragrunt-working-dir $(1) run-all $(2)
+endef
+
+.DEFAULT_GOAL := help
 
 # Help target to display available commands
 .PHONY: help
 help:
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
-
-# Terraform minimal version to use with this deployment
-TF_MIN_VERSION := "1.5.2"
 
 # Validate Terraform version
 .PHONY: validate-tf-version
@@ -79,25 +87,25 @@ validate-bins: ## Validate if required binaries are installed in the system. Usa
 	$(call execute_script,validate-bins)
 
 .PHONY: infra-stage-plan
-infra-stage-plan: ## Run terragrunt plan against staging environment
-	@terragrunt --terragrunt-working-dir $(STAGE_DIR) run-all plan
+infra-stage-plan: ## Run terragrunt plan against staging environment. Usage: `make infra-stage-plan`
+	$(call execute_terragrunt, $(STAGE_DIR), plan)
 
 .PHONY: infra-stage-apply
-infra-stage-apply: ## Run terragrunt plan against staging environment
-	@terragrunt --terragrunt-working-dir $(STAGE_DIR) run-all apply
+infra-stage-apply: ## Run terragrunt apply against staging environment. Usage: `make infra-stage-apply`
+	$(call execute_terragrunt, $(STAGE_DIR), apply)
 
 .PHONY: infra-stage-destroy
-infra-stage-destroy: ## Run terragrunt plan against staging environment
-	@terragrunt --terragrunt-working-dir $(STAGE_DIR) run-all destroy
+infra-stage-destroy: ## Run terragrunt destroy against staging environment. Usage: `make infra-stage-destroy`
+	$(call execute_terragrunt, $(STAGE_DIR), destroy)
 
 .PHONY: infra-prod-plan
-infra-prod-plan: ## Run terragrunt plan against prod environment
-	@terragrunt --terragrunt-working-dir $(PROD_DIR) run-all plan
+infra-prod-plan: ## Run terragrunt plan against prod environment. Usage: `make infra-prod-plan`
+	$(call execute_terragrunt, $(PROD_DIR), plan)
 
 .PHONY: infra-prod-apply
-infra-prod-apply: ## Run terragrunt plan against prod environment
-	@terragrunt --terragrunt-working-dir $(PROD_DIR) run-all apply
+infra-prod-apply: ## Run terragrunt apply against prod environment. Usage: `make infra-prod-apply`
+	$(call execute_terragrunt, $(PROD_DIR), apply)
 
 .PHONY: infra-prod-destroy
-infra-prod-destroy: ## Run terragrunt plan against prod environment
-	@terragrunt --terragrunt-working-dir $(PROD_DIR) run-all destroy
+infra-prod-destroy: ## Run terragrunt destroy against prod environment. Usage: `make infra-prod-destroy`
+	$(call execute_terragrunt, $(PROD_DIR), destroy)

@@ -5,21 +5,21 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-CONFIG_OPTION=$1
-PATH_TO_ENV_FILE=$2
+config_option=$1
+path_to_env_file=$2
 
-declare -A VARS
+declare -A vars
 
 # shellcheck disable=SC2002
 # shellcheck disable=SC2046
 while IFS='=' read -r key value; do
-  VARS[$key]=$value
-done < <(awk '!/^\s*#/' "$PATH_TO_ENV_FILE" | awk '!/^\s*$/')
+  vars[$key]=$value
+done < <(awk '!/^\s*#/' "$path_to_env_file" | awk '!/^\s*$/')
 
-# Validate the $CONFIG_OPTION parameter and echo the corresponding variable value
-case "$CONFIG_OPTION" in
+# Validate the $config_option parameter and echo the corresponding variable value
+case "$config_option" in
   SA_NAME|SA_KEY_PATH|PROJECT_ID|REGION|ZONE)
-    echo "${VARS[$CONFIG_OPTION]:-}"
+    echo "${vars[$config_option]:-}"
     ;;
   *)
     echo "Invalid option" >&2
