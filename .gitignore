@@ -48,3 +48,9 @@ Thumbs.db
 *.mov
 *.wmv
 
+# Terraform locks
+*.lock.hcl
+**/*.lock.hcl
+
+# Terraform cache
+.terraform

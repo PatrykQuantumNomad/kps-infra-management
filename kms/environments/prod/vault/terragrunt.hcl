@@ -12,6 +12,10 @@ include "root" {
 # Include the module
 # --------------------------------------------------------------------------------------------------
 terraform {
+  # Note: the double slash (//) here too is intentional and required. Terragrunt downloads all the code
+  # in the folder before the double-slash into the temporary folder so that relative paths between
+  # modules work correctly.
+  # https://terragrunt.gruntwork.io/docs/features/keep-your-terraform-code-dry/#working-locally
   source = "../../../modules//kms"
 }
 

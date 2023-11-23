@@ -29,7 +29,6 @@ locals {
   region                   = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/kms/scripts/env.sh", "REGION", "${get_path_to_repo_root()}/kms/.env")
   zone                     = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/kms/scripts/env.sh", "ZONE", "${get_path_to_repo_root()}/kms/.env")
   bucket                   = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/kms/scripts/env.sh", "BUCKET_NAME", "${get_path_to_repo_root()}/kms/.env")
-  service_account_key_path = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/kms/scripts/env.sh", "SA_KEY_PATH", "${get_path_to_repo_root()}/kms/.env")
   service_account_name     = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/kms/scripts/env.sh", "SA_NAME", "${get_path_to_repo_root()}/kms/.env")
 }
 
@@ -83,7 +82,24 @@ locals {
   project = "${local.project}"
   region  = "${local.region}"
   zone    = "${local.zone}"
-  sa_name = "${local.service_account_name}"
+  sa_name = "${local.service_account_name}@${local.project}.iam.gserviceaccount.com"
+}
+
+# Intermediate provider that will be used to retrieve an access token for the service account
+provider "google" {
+ alias = "impersonation"
+ scopes = [
+   "https://www.googleapis.com/auth/cloud-platform",
+   "https://www.googleapis.com/auth/userinfo.email",
+ ]
+}
+
+# Retrieving the access token that will be used to authenticate as the service account
+data "google_service_account_access_token" "default" {
+ provider               	= google.impersonation
+ target_service_account 	= local.sa_name
+ scopes                 	= ["userinfo-email", "cloud-platform"]
+ lifetime               	= "1200s"
 }
 
 # GCP provider
@@ -91,7 +107,8 @@ provider "google" {
   project     = local.project
   region      = local.region
   zone        = local.zone
-  credentials = file("${local.service_account_key_path}/${local.service_account_name}.json")
+  access_token = data.google_service_account_access_token.default.access_token
+  request_timeout = "60s"
 }
 
 # GCP Beta provider
@@ -99,7 +116,8 @@ provider "google-beta" {
   project     = local.project
   region      = local.region
   zone        = local.zone
-  credentials = file("${local.service_account_key_path}/${local.service_account_name}.json")
+  access_token = data.google_service_account_access_token.default.access_token
+  request_timeout = "60s"
 }
 
 terraform {

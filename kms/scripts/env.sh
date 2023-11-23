@@ -16,7 +16,7 @@ done < <(awk '!/^\s*#/' "$PATH_TO_ENV_FILE" | awk '!/^\s*$/')
 
 # Validate the $CONFIG_OPTION parameter and echo the corresponding variable value
 case "$CONFIG_OPTION" in
-  SA_NAME|SA_KEY_PATH|BUCKET_NAME|PROJECT_ID|REGION|ZONE)
+  SA_NAME|BUCKET_NAME|PROJECT_ID|REGION|ZONE)
     echo "${VARS[$CONFIG_OPTION]:-}"
     ;;
   *)
