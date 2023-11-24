@@ -1,0 +1,113 @@
+version: 3
+automerge: true
+# Set false as we are still testing
+parallel_plan: true
+parallel_apply: true
+
+projects:
+  - &template
+    dir: template
+    workflow: terragrunt
+    autoplan:
+      enabled: true
+      when_modified:
+        - '*.hcl'
+        - '*.tf*'
+        - '../../modules/**/*.tf'
+  - dir: artifact_registry/environments/dev
+    workflow: terragrunt
+  - dir: artifact_registry/environments/stage
+    workflow: terragrunt
+  - dir: artifact_registry/environments/prod
+    workflow: terragrunt
+  - dir: bastion/environments/dev
+    workflow: terragrunt
+  - dir: bastion/environments/stage
+    workflow: terragrunt
+  - dir: bastion/environments/prod
+    workflow: terragrunt
+  - dir: cert_manager/environments/dev
+    workflow: terragrunt
+  - dir: cert_manager/environments/stage
+    workflow: terragrunt
+  - dir: cert_manager/environments/prod
+    workflow: terragrunt
+  - <<: *template
+    dir: cloud_build/environments/dev
+  - <<: *template 
+    dir: cloud_build/environments/stage
+  - <<: *template
+    dir: cloud_build/environments/prod
+  - dir: consul/environments/dev
+    workflow: terragrunt
+  - dir: consul/environments/stage
+    workflow: terragrunt
+  - dir: consul/environments/prod
+    workflow: terragrunt
+  - dir: gke/environments/dev
+    workflow: terragrunt
+  - dir: gke/environments/stage
+    workflow: terragrunt
+  - dir: gke/environments/prod
+    workflow: terragrunt
+  - dir: gke_backup/environments/dev
+    workflow: terragrunt
+  - dir: gke_backup/environments/stage
+    workflow: terragrunt
+  - dir: gke_backup/environments/prod
+    workflow: terragrunt
+  - dir: grafana/environments/dev
+    workflow: terragrunt
+  - dir: grafana/environments/stage
+    workflow: terragrunt
+  - dir: grafana/environments/prod
+    workflow: terragrunt
+  - dir: keycloak/environments/dev
+    workflow: terragrunt
+  - dir: keycloak/environments/stage
+    workflow: terragrunt
+  - dir: keycloak/environments/prod
+    workflow: terragrunt
+  - <<: *template
+    dir: kms/environments/dev
+  - <<: *template
+    dir: kms/environments/stage
+  - <<: *template
+    dir: kms/environments/prod
+  - dir: postgresql/environments/dev
+    workflow: terragrunt
+  - dir: postgresql/environments/stage
+    workflow: terragrunt
+  - dir: postgresql/environments/prod
+    workflow: terragrunt
+  - dir: vault/environments/dev
+    workflow: terragrunt
+  - dir: vault/environments/stage
+    workflow: terragrunt
+  - dir: vault/environments/prod
+    workflow: terragrunt
+
+workflows:
+  terragrunt:
+    plan:
+      steps:
+      - env:
+          name: TERRAGRUNT_TFPATH
+          command: 'echo "terraform${ATLANTIS_TERRAFORM_VERSION}"'
+      - env:
+          # Reduce Terraform suggestion output
+          name: TF_IN_AUTOMATION
+          value: 'true'
+      - run:
+          command: terragrunt plan -input=false -out=$PLANFILE
+          output: strip_refreshing
+    apply:
+      steps:
+      - env:
+          name: TERRAGRUNT_TFPATH
+          command: 'echo "terraform${ATLANTIS_TERRAFORM_VERSION}"'
+      - env:
+          # Reduce Terraform suggestion output
+          name: TF_IN_AUTOMATION
+          value: 'true'
+      - run: terragrunt apply $PLANFILE
