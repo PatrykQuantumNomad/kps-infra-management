@@ -8,3 +8,7 @@ variable "apps_to_docker_build" {
     dockerfile = string
   }))
 }
+
+variable "region" {
+  description = "Region which the Trigger must be created"
+}

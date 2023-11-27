@@ -1,15 +1,21 @@
-data "google_service_account" "tc_tekstack_kps_sa" {
-  account_id = local.sa_name
+data "terraform_remote_state" "tc_tekstack_cloud_build_sa" {
+  backend = "gcs"
+
+  config = {
+   bucket = local.state_bucket_name
+   prefix = "atlantis/prod/iam/cloud-build"
+  }
+
 }
 
 resource "google_cloudbuild_trigger" "docker_build_app_triggers" {
   for_each = { for key, project in var.apps_to_docker_build : project.app_name => project }
 
   name        = join("", ["kps-docker-build-", each.value.app_name])
-  description = "Trigger that will listen to changes on ${join("", [each.value.repository])} master branch and start a docker build right after some code is merged."
-  location    = local.region
+  description = "Trigger that will listen to changes on ${join("", [each.value.repository])}"
+  location    = var.region
 
-  service_account = data.google_service_account.tc_tekstack_kps_sa.id
+  service_account = data.terraform_remote_state.tc_tekstack_cloud_build_sa.outputs.service_account.id
 
   trigger_template {
     branch_name = each.value.branch
