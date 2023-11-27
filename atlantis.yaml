@@ -7,31 +7,21 @@ parallel_apply: true
 projects:
   - &template
     dir: template
-    workflow: terragrunt
     autoplan:
       enabled: true
       when_modified:
         - '*.hcl'
         - '*.tf*'
-        - '../../modules/**/*.tf'
+        - '../../module/*.tf'
   - dir: artifact_registry/environments/dev
-    workflow: terragrunt
   - dir: artifact_registry/environments/stage
-    workflow: terragrunt
   - dir: artifact_registry/environments/prod
-    workflow: terragrunt
   - dir: bastion/environments/dev
-    workflow: terragrunt
   - dir: bastion/environments/stage
-    workflow: terragrunt
   - dir: bastion/environments/prod
-    workflow: terragrunt
   - dir: cert_manager/environments/dev
-    workflow: terragrunt
   - dir: cert_manager/environments/stage
-    workflow: terragrunt
   - dir: cert_manager/environments/prod
-    workflow: terragrunt
   - <<: *template
     dir: cloud_build/environments/dev
   - <<: *template 
@@ -39,35 +29,20 @@ projects:
   - <<: *template
     dir: cloud_build/environments/prod
   - dir: consul/environments/dev
-    workflow: terragrunt
   - dir: consul/environments/stage
-    workflow: terragrunt
   - dir: consul/environments/prod
-    workflow: terragrunt
   - dir: gke/environments/dev
-    workflow: terragrunt
   - dir: gke/environments/stage
-    workflow: terragrunt
   - dir: gke/environments/prod
-    workflow: terragrunt
   - dir: gke_backup/environments/dev
-    workflow: terragrunt
   - dir: gke_backup/environments/stage
-    workflow: terragrunt
   - dir: gke_backup/environments/prod
-    workflow: terragrunt
   - dir: grafana/environments/dev
-    workflow: terragrunt
   - dir: grafana/environments/stage
-    workflow: terragrunt
   - dir: grafana/environments/prod
-    workflow: terragrunt
   - dir: keycloak/environments/dev
-    workflow: terragrunt
   - dir: keycloak/environments/stage
-    workflow: terragrunt
   - dir: keycloak/environments/prod
-    workflow: terragrunt
   - <<: *template
     dir: kms/environments/dev
   - <<: *template
@@ -75,14 +50,9 @@ projects:
   - <<: *template
     dir: kms/environments/prod
   - dir: postgresql/environments/dev
-    workflow: terragrunt
   - dir: postgresql/environments/stage
-    workflow: terragrunt
   - dir: postgresql/environments/prod
-    workflow: terragrunt
   - dir: vault/environments/dev
-    workflow: terragrunt
   - dir: vault/environments/stage
-    workflow: terragrunt
   - dir: vault/environments/prod
     workflow: terragrunt
