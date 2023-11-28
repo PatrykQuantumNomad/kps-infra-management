@@ -3,7 +3,6 @@ automerge: true
 # Set false as we are still testing
 parallel_plan: true
 parallel_apply: true
-allowed_overrides: [workflow]
 
 projects:
   - &template
