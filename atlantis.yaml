@@ -55,4 +55,3 @@ projects:
   - dir: vault/environments/dev
   - dir: vault/environments/stage
   - dir: vault/environments/prod
-    workflow: terragrunt
