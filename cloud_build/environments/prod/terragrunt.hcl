@@ -12,7 +12,7 @@ include "root" {
 # Include the module
 # --------------------------------------------------------------------------------------------------
 terraform {
-    source = "../../../cloud_build"
+    source = "../../module"
 }
 
 # --------------------------------------------------------------------------------------------------
@@ -26,14 +26,7 @@ inputs = {
       dockerfile = "./Dockerfile"
       registry   = "gcr.io/tcinc-dev/kps"
       repository = "bitbucket_tcinc_kps-deployment"
-    },
-    {
-      # to-do: this one must be moved to kps-basic-package repository once we have Atlantis up and running.
-      app_name   = "developer-tools"
-      branch     = "^master"
-      dockerfile = "./Dockerfile"
-      registry   = "gcr.io/tcinc-dev/kps"
-      repository = "bitbucket_tcinc_iac-developer-tools"
     }
   ]
+  region = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/scripts/env.sh", "REGION", "${get_path_to_repo_root()}/.env")
 }

@@ -28,8 +28,7 @@ locals {
   project                  = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/scripts/env.sh", "PROJECT_ID", "${get_path_to_repo_root()}/.env")
   region                   = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/scripts/env.sh", "REGION", "${get_path_to_repo_root()}/.env")
   zone                     = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/scripts/env.sh", "ZONE", "${get_path_to_repo_root()}/.env")
-  service_account_key_path = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/scripts/env.sh", "SA_KEY_PATH", "${get_path_to_repo_root()}/.env")
-  service_account_name     = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/scripts/env.sh", "SA_NAME", "${get_path_to_repo_root()}/.env")
+  state_bucket_name        = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/scripts/env.sh", "BUCKET_NAME", "${get_path_to_repo_root()}/.env")
 }
 
 #==========================================================================
@@ -55,63 +54,8 @@ remote_state {
   config = {
     project              = "${local.project}"
     location             = "${local.region}"
-    bucket               = "tc-tekstack-kps-terraform-state-bucket"
-    prefix               = "atlantis/${path_relative_to_include()}"
+    bucket               = "${local.state_bucket_name}"
+    prefix               = "kps-infra-management/cloud-build/${path_relative_to_include()}"
     skip_bucket_creation = true
   }
-}
-
-#==========================================================================
-#
-#   Usage: Block created to auto-generate the provider.tf based on the
-#   parameters provided.
-#
-#   Doc: https://terragrunt.gruntwork.io/docs/reference/config-blocks-and-attributes/#generate
-#
-#   Parameters:
-#   if_exists: if skip, will not overwrite existing files
-#
-#==========================================================================
-generate "provider" {
-  path = "provider.tf"
-
-  if_exists = "skip"
-
-  contents = <<EOF
-locals {
-  project = "${local.project}"
-  region  = "${local.region}"
-  zone    = "${local.zone}"
-  sa_name = "${local.service_account_name}"
-}
-
-# GCP provider
-provider "google" {
-  project     = local.project
-  region      = local.region
-  zone        = local.zone
-  credentials = file("${local.service_account_key_path}/${local.service_account_name}.json")
-}
-
-# GCP Beta provider
-provider "google-beta" {
-  project     = local.project
-  region      = local.region
-  zone        = local.zone
-  credentials = file("${local.service_account_key_path}/${local.service_account_name}.json")
-}
-
-terraform {
-  required_version = "~> 1.5.2"
-
-  required_providers {
-    google = {
-      version = "5.4.0"
-    }
-    google-beta = {
-      version = "5.4.0"
-    }
-  }
-}
-EOF
 }
