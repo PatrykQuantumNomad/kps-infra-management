@@ -6,11 +6,6 @@ delete_source_branch_on_merge: true
 parallel_plan: true
 parallel_apply: true
 
-webhooks:
-  - event: apply
-    workspace-regex: .*
-    kind: slack
-    channel: kubefusion-atlantis
 projects:
   - &template
     dir: template
