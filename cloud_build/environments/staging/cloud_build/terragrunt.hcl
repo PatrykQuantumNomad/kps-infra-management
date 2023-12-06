@@ -12,7 +12,7 @@ include "root" {
 # Include the module
 # --------------------------------------------------------------------------------------------------
 terraform {
-    source = "../../../cloud_build"
+    source = "../../module"
 }
 
 # --------------------------------------------------------------------------------------------------
@@ -36,4 +36,5 @@ inputs = {
       repository = "bitbucket_tcinc_iac-developer-tools"
     }
   ]
+  region = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/scripts/env.sh", "REGION", "${get_path_to_repo_root()}/.env")
 }
