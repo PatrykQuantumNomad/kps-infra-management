@@ -1,37 +1,115 @@
-variable "keyring_name" {
-  type        = string
-  description = "The resource name for the KeyRing."
-  validation {
-    condition     = can(regex("^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$", var.keyring_name))
-    error_message = "The keyring name must start with a lowercase letter, end with a number or lowercase letter, can only contain lowercase letters, numbers, and hyphens, can't have a hyphen followed by a period in sequence, and must be 1-63 characters."
-  }
+/**
+ * KMS module variables
+ *
+ * Copyright 2023 Translucent Computing Inc.
+ */
+
+
+variable "iam" {
+  description = "Keyring IAM bindings in {ROLE => [MEMBERS]} format."
+  type        = map(list(string))
+  default     = {}
+  nullable    = false
 }
 
-variable "location" {
-  type        = string
-  description = "The location for the KeyRing."
-  default     = "northamerica-northeast2"
-  validation {
-    condition = contains(["northamerica-northeast1", "northamerica-northeast2", "us-central1",
-    "us-east1", "us-east4", "us-east5", "us-west1", "us-west2", "us-west3", "us-west4"], var.gcp_location)
-    error_message = "Not a valid GCP location for northamerica region."
-  }
+variable "iam_bindings" {
+  description = "Authoritative IAM bindings in {KEY => {role = ROLE, members = [], condition = {}}}. Keys are arbitrary."
+  type = map(object({
+    members = list(string)
+    role    = string
+    condition = optional(object({
+      expression  = string
+      title       = string
+      description = optional(string)
+    }))
+  }))
+  nullable = false
+  default  = {}
 }
 
-variable "key_name" {
-  type        = string
-  description = "The resource name for the CryptoKey."
-  validation {
-    condition     = can(regex("^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$", var.key_name))
-    error_message = "The key name must start with a lowercase letter, end with a number or lowercase letter, can only contain lowercase letters, numbers, and hyphens, can't have a hyphen followed by a period in sequence, and must be 1-63 characters."
-  }
+variable "iam_bindings_additive" {
+  description = "Keyring individual additive IAM bindings. Keys are arbitrary."
+  type = map(object({
+    member = string
+    role   = string
+    condition = optional(object({
+      expression  = string
+      title       = string
+      description = optional(string)
+    }))
+  }))
+  nullable = false
+  default  = {}
 }
 
-variable "rotation_period" {
+variable "import_job" {
+  description = "Keyring import job attributes."
+  type = object({
+    id               = string
+    import_method    = string
+    protection_level = string
+  })
+  default = null
+}
+
+variable "keyring" {
+  description = "Keyring attributes."
+  type = object({
+    location = string
+    name     = string
+  })
+}
+
+variable "keyring_create" {
+  description = "Set to false to manage keys and IAM bindings in an existing keyring."
+  type        = bool
+  default     = true
+}
+
+variable "keys" {
+  description = "Key names and base attributes. Set attributes to null if not needed."
+  type = map(object({
+    rotation_period               = optional(string)
+    labels                        = optional(map(string))
+    purpose                       = optional(string, "ENCRYPT_DECRYPT")
+    skip_initial_version_creation = optional(bool, false)
+    version_template = optional(object({
+      algorithm        = string
+      protection_level = optional(string, "SOFTWARE")
+    }))
+
+    iam = optional(map(list(string)), {})
+    iam_bindings = optional(map(object({
+      members = list(string)
+      role    = string
+      condition = optional(object({
+        expression  = string
+        title       = string
+        description = optional(string)
+      }))
+    })), {})
+    iam_bindings_additive = optional(map(object({
+      member = string
+      role   = string
+      condition = optional(object({
+        expression  = string
+        title       = string
+        description = optional(string)
+      }))
+    })), {})
+  }))
+  default  = {}
+  nullable = false
+}
+
+variable "project_id" {
+  description = "Project id where the keyring will be created."
   type        = string
-  description = "Every time this period passes, generate a new CryptoKeyVersion and set it as the primary. The first rotation will take place after the specified period."
-  validation {
-    condition     = can(regex("(^[0-9]{9,}[dhmsy]?)$", var.rotation_period))
-    error_message = "The rotation period has the format of a decimal number with up to 9 fractional digits, followed by the letter s (seconds), m (minutes), h (hours), d (days) and y (years). It must be greater than a day."
-  }
+}
+
+variable "tag_bindings" {
+  description = "Tag bindings for this keyring, in key => tag value id format."
+  type        = map(string)
+  default     = {}
+  nullable    = false
 }
