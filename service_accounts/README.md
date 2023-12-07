@@ -1,19 +1,7 @@
 # TC Google Access Management
 
-## Deploy
-Use developer tools, start the container with:
-
-```zsh
-make docker_run
-```
-
-With in the container log into GCP.
-
-```zsh
-gcloud auth application-default login --no-launch-browser --project tcinc-dev
-```
-
-Execute TerraGrunt plan and apply.
+This module is use to create and configure service accounts
+and service accounts access.
 
 <!-- BEGINNING OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
 ## Inputs

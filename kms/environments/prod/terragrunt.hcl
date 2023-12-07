@@ -12,7 +12,7 @@ include "root" {
 
 # Include the module
 terraform {
-  source = "../../modules//kms"
+  source = "../../../modules//kms"
 }
 
 locals {
