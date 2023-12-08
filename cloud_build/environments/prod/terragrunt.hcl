@@ -1,40 +1,29 @@
-# --------------------------------------------------------------------------------------------------
-# Include configurations that are common used across multiple environments.
-# --------------------------------------------------------------------------------------------------
+# TERRAGRUNT CONFIGURATION
+#
+# Configuration for the prod environment.
+#
+# Copyright 2023 Translucent Computing Inc.
 
-# Include the root `terragrunt.hcl` configuration. The root configuration contains settings that are
-# common across all components and environments, such as how to configure remote state.
+
+# Include configurations that are common used across multiple environments.
 include "root" {
   path = find_in_parent_folders()
 }
 
-# --------------------------------------------------------------------------------------------------
-# Include the module
-# --------------------------------------------------------------------------------------------------
-terraform {
-    source = "../../module"
+locals {
+  # Automatically load environment-level variables
+  environment_vars = read_terragrunt_config("${get_terragrunt_dir()}/env.hcl")
+
+  # Unpack variables for easy access
+  project_id       = local.environment_vars.locals.project_id
+  region           = local.environment_vars.locals.region
+  short_region     = local.environment_vars.locals.short_region
+  bucket_name      = local.environment_vars.locals.bucket_name
 }
 
-# --------------------------------------------------------------------------------------------------
-# Override parameters for this environment
-# --------------------------------------------------------------------------------------------------
 inputs = {
-  apps_to_docker_build = [
-    {
-      app_name   = "atlantis-custom"
-      branch     = "^master"
-      dockerfile = "./Dockerfile"
-      registry   = "gcr.io/tcinc-dev/kps"
-      repository = "bitbucket_tcinc_kps-deployment"
-    },
-    {
-      # to-do: this one must be moved to kps-basic-package repository once we have Atlantis up and running.
-      app_name   = "developer-tools"
-      branch     = "^master"
-      dockerfile = "./Dockerfile"
-      registry   = "gcr.io/tcinc-dev/kps"
-      repository = "bitbucket_tcinc_iac-developer-tools"
-    }
-  ]
-  region = run_cmd("--terragrunt-quiet", "./${get_path_to_repo_root()}/scripts/env.sh", "REGION", "${get_path_to_repo_root()}/.env")
+  project_id            = local.project_id
+  region                = local.region
+  data_ar_bucket        = local.bucket_name
+  data_ar_bucket_prefix = "artifact_registry/prod"
 }

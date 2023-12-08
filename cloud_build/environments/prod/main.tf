@@ -1,0 +1,78 @@
+/**
+ * Main resources for Cloud Build.
+ *
+ * Copyright 2023 Translucent Computing Inc.
+ */
+
+# Retrieve artifact registry from TF state
+data "terraform_remote_state" "artifact_registry" {
+  backend = "gcs"
+  config = {
+    bucket = var.data_ar_bucket
+    prefix = var.data_ar_bucket_prefix
+  }
+}
+
+locals {
+  # Image names
+  image_developer_tools = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/developer-tools"
+  image_atlantis = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/atlantis-custom"
+}
+
+# Create service account for the cloud build triggers
+module "cb_sa" {
+  source     = "../../../modules/iam_service_account"
+  project_id = var.project_id
+  name       = "tc-tekstack-kps-cb-sa"
+  iam_project_roles = {
+    "${var.project_id}" = [
+      "roles/cloudbuild.builds.builder",
+      "roles/iam.serviceAccountUser"
+    ]
+  }
+}
+
+# Create cloud build triggers
+module "image_triggers" {
+  source     = "../../../modules/source_repository"
+  project_id = var.project_id
+  location   = var.region
+  triggers   = {
+    developer-tools = {
+      filename        = "cloudbuild.yaml"
+      included_files  = null
+      service_account = module.cb_sa.id
+      template = {
+        branch_name = "^master$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_iac-developer-tools"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_developer_tools
+      }
+    }
+    atlantis = {
+      filename        = "cloudbuild.yaml"
+      included_files  = null
+      service_account = module.cb_sa.id
+      template = {
+        branch_name = "^master$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-deployment"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_atlantis
+      }
+    }
+  }
+}
