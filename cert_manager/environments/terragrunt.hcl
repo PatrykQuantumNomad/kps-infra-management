@@ -21,15 +21,15 @@ locals {
   environment_vars = read_terragrunt_config("${get_terragrunt_dir()}/_common_config/env.hcl")
 
   # Unpack variables for easy access
-  project_id               = local.environment_vars.locals.project_id
-  region                   = local.environment_vars.locals.region
-  zone1                    = local.environment_vars.locals.zone1
+  project_id = local.environment_vars.locals.project_id
+  region     = local.environment_vars.locals.region
+  zone1      = local.environment_vars.locals.zone1
 
-  service_account          = local.environment_vars.locals.service_account
-  bucket_name              = local.environment_vars.locals.bucket_name
+  service_account = local.environment_vars.locals.service_account
+  bucket_name     = local.environment_vars.locals.bucket_name
 
-  terraform_version        = local.environment_vars.locals.terraform_version
-  provider_google_version  = local.environment_vars.locals.provider_google_version
+  terraform_version       = local.environment_vars.locals.terraform_version
+  provider_google_version = local.environment_vars.locals.provider_google_version
 }
 
 #==========================================================================
@@ -53,11 +53,11 @@ remote_state {
   }
 
   config = {
-    project              = "${local.project_id}"
-    location             = "${local.region}"
-    bucket               = "${local.bucket_name}"
-    prefix               = "cert_manager/${path_relative_to_include()}"
-    skip_bucket_creation = true
+    project                     = "${local.project_id}"
+    location                    = "${local.region}"
+    bucket                      = "${local.bucket_name}"
+    prefix                      = "cert_manager/${path_relative_to_include()}"
+    skip_bucket_creation        = true
     impersonate_service_account = "${local.service_account}"
   }
 }
@@ -157,9 +157,9 @@ EOF
 #
 #==========================================================================
 generate "versions" {
-  path = "versions.tf"
+  path      = "versions.tf"
   if_exists = "overwrite_terragrunt"
-  contents = <<EOF
+  contents  = <<EOF
 terraform {
     required_version = "${local.terraform_version}"
 

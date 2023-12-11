@@ -20,17 +20,17 @@ locals {
   environment_vars = read_terragrunt_config("../../../../environments/_common_config/env.hcl")
 
   # Unpack variables for easy access
-  project_id               = local.environment_vars.locals.project_id
-  region                   = local.environment_vars.locals.region
-  zone1                    = local.environment_vars.locals.zone1
+  project_id = local.environment_vars.locals.project_id
+  region     = local.environment_vars.locals.region
+  zone1      = local.environment_vars.locals.zone1
 
-  service_account          = local.environment_vars.locals.service_account
-  bucket_name              = local.environment_vars.locals.bucket_name
+  service_account = local.environment_vars.locals.service_account
+  bucket_name     = local.environment_vars.locals.bucket_name
 
   terraform_version        = local.environment_vars.locals.terraform_version
   provider_google_version  = local.environment_vars.locals.provider_google_version
-  provider_helm_version  = local.environment_vars.locals.provider_helm_version
-  provider_kubectl_version  = local.environment_vars.locals.provider_kubectl_version
+  provider_helm_version    = local.environment_vars.locals.provider_helm_version
+  provider_kubectl_version = local.environment_vars.locals.provider_kubectl_version
 
   config_path    = local.environment_vars.locals.config_path
   config_context = local.environment_vars.locals.config_context
@@ -103,9 +103,9 @@ EOF
 #
 #==========================================================================
 generate "versions" {
-  path = "versions.tf"
+  path      = "versions.tf"
   if_exists = "overwrite_terragrunt"
-  contents = <<EOF
+  contents  = <<EOF
 terraform {
     required_version = "${local.terraform_version}"
 

@@ -63,10 +63,10 @@ EOF
 }
 
 inputs = {
-  release_name = "cert-manager"
-  repository   = "https://charts.jetstack.io"
-  chart        = "cert-manager"
+  release_name    = "cert-manager"
+  repository      = "https://charts.jetstack.io"
+  chart           = "cert-manager"
   release_version = "1.13.2"
-  namespace    = local.namespace
-  values       = [local.cert_manager_values]
+  namespace       = local.namespace
+  values          = [local.cert_manager_values]
 }

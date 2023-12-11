@@ -54,6 +54,7 @@ Thumbs.db
 
 # Terraform cache
 .terraform
+
 # Terragrunt files
 .terragrunt-cache
 .terraform.lock.hcl
