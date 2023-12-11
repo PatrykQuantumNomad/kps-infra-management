@@ -15,7 +15,7 @@ This is often useful for prototyping or testing infrastructure, allowing open in
 
 ```hcl
 module "firewall" {
-  source     = "../modules/net-vpc-firewall"
+  source     = "../modules/net_vpc_firewall"
   project_id = var.project_id
   network    = var.vpc.name
   default_rules_config = {
@@ -37,7 +37,7 @@ Some implicit defaults are used in the rules variable types and can be controlle
 
 ```hcl
 module "firewall" {
-  source     = "../modules/net-vpc-firewall"
+  source     = "../modules/net_vpc_firewall"
   project_id = var.project_id
   network    = var.vpc.name
   default_rules_config = {
@@ -93,7 +93,7 @@ Default tags and ranges can be overridden for each protocol, like shown here for
 
 ```hcl
 module "firewall" {
-  source     = "../modules/net-vpc-firewall"
+  source     = "../modules/net_vpc_firewall"
   project_id = var.project_id
   network    = var.vpc.name
   default_rules_config = {
@@ -109,7 +109,7 @@ Default rules can be disabled individually by specifying an empty set of ranges:
 
 ```hcl
 module "firewall" {
-  source     = "../modules/net-vpc-firewall"
+  source     = "../modules/net_vpc_firewall"
   project_id = var.project_id
   network    = var.vpc.name
   default_rules_config = {
@@ -122,7 +122,7 @@ Or the entire set of rules can be disabled via the `disabled` attribute:
 
 ```hcl
 module "firewall" {
-  source     = "../modules/net-vpc-firewall"
+  source     = "../modules/net_vpc_firewall"
   project_id = var.project_id
   network    = var.vpc.name
   default_rules_config = {
@@ -137,7 +137,7 @@ Custom rules now support including both source & destination ranges in ingress a
 
 ```hcl
 module "firewall" {
-  source     = "../modules/net-vpc-firewall"
+  source     = "../modules/net_vpc_firewall"
   project_id = var.project_id
   network    = var.vpc.name
   default_rules_config = {

@@ -8,7 +8,7 @@ This module allows reserving Compute Engine external, global, and internal addre
 
 ```hcl
 module "addresses" {
-  source     = "./fabric/modules/net-address"
+  source     = "../modules/net_address"
   project_id = var.project_id
   external_addresses = {
     one = { region = "europe-west1" }
@@ -25,7 +25,7 @@ module "addresses" {
 
 ```hcl
 module "addresses" {
-  source     = "./fabric/modules/net-address"
+  source     = "../modules/net_address"
   project_id = var.project_id
   internal_addresses = {
     ilb-1 = {
@@ -48,7 +48,7 @@ You can reserve both external and internal IPv6 addresses.
 
 ```hcl
 module "addresses" {
-  source     = "./fabric/modules/net-address"
+  source     = "../modules/net_address"
   project_id = var.project_id
   external_addresses = {
     nlb = {
@@ -79,7 +79,7 @@ module "addresses" {
 
 ```hcl
 module "addresses" {
-  source     = "./fabric/modules/net-address"
+  source     = "../modules/net_address"
   project_id = var.project_id
   psa_addresses = {
     cloudsql-mysql = {
@@ -95,7 +95,7 @@ module "addresses" {
 
 ```hcl
 module "addresses" {
-  source     = "./fabric/modules/net-address"
+  source     = "../modules/net_address"
   project_id = var.project_id
   psc_addresses = {
     one = {
@@ -114,7 +114,7 @@ module "addresses" {
 
 ```hcl
 module "addresses" {
-  source     = "./fabric/modules/net-address"
+  source     = "../modules/net_address"
   project_id = var.project_id
   ipsec_interconnect_addresses = {
     vpn-gw-range-1 = {
