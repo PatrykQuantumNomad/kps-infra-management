@@ -30,6 +30,8 @@ locals {
 
   terraform_version       = local.environment_vars.locals.terraform_version
   provider_google_version = local.environment_vars.locals.provider_google_version
+  provider_helm_version    = local.environment_vars.locals.provider_helm_version
+  provider_kubectl_version = local.environment_vars.locals.provider_kubectl_version
 }
 
 #==========================================================================
