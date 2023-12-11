@@ -6,7 +6,7 @@ This module simplifies the creation of repositories using Google Cloud Artifact 
 
 ```hcl
 module "docker_artifact_registry" {
-  source     = "./fabric/modules/artifact-registry"
+  source     = "../modules/artifact-registry"
   project_id = "myproject"
   location   = "europe-west1"
   name       = "myregistry"
@@ -21,7 +21,7 @@ module "docker_artifact_registry" {
 ```hcl
 
 module "registry-local" {
-  source     = "./fabric/modules/artifact-registry"
+  source     = "../modules/artifact-registry"
   project_id = var.project_id
   location   = "europe-west1"
   name       = "local"
@@ -29,7 +29,7 @@ module "registry-local" {
 }
 
 module "registry-remote" {
-  source     = "./fabric/modules/artifact-registry"
+  source     = "../modules/artifact-registry"
   project_id = var.project_id
   location   = "europe-west1"
   name       = "remote"
@@ -38,7 +38,7 @@ module "registry-remote" {
 }
 
 module "registry-virtual" {
-  source     = "./fabric/modules/artifact-registry"
+  source     = "../modules/artifact-registry"
   project_id = var.project_id
   location   = "europe-west1"
   name       = "virtual"
@@ -63,7 +63,7 @@ module "registry-virtual" {
 ```hcl
 
 module "registry-docker" {
-  source     = "./fabric/modules/artifact-registry"
+  source     = "../modules/artifact-registry"
   project_id = var.project_id
   location   = "europe-west1"
   name       = "docker"
@@ -75,7 +75,7 @@ module "registry-docker" {
 }
 
 module "registry-maven" {
-  source     = "./fabric/modules/artifact-registry"
+  source     = "../modules/artifact-registry"
   project_id = var.project_id
   location   = "europe-west1"
   name       = "maven"
@@ -93,7 +93,7 @@ module "registry-maven" {
 ```hcl
 
 module "registry-docker" {
-  source                 = "./fabric/modules/artifact-registry"
+  source                 = "../modules/artifact-registry"
   project_id             = var.project_id
   location               = "europe-west1"
   name                   = "docker-cleanup-policies"

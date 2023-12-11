@@ -6,7 +6,7 @@ This module allows simplified creation and management of one a service account a
 
 ```hcl
 module "myproject-default-service-accounts" {
-  source     = "./fabric/modules/iam-service-account"
+  source     = "../modules/iam-service-account"
   project_id = var.project_id
   name       = "vm-default"
   # authoritative roles granted *on* the service accounts to other identities
