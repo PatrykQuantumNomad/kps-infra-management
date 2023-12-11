@@ -43,5 +43,8 @@ inputs = {
     "tc-tekstack-${local.short_region}-gke-vault-key" = {
       rotation_period = "7776000s"
     }
+    "tc-tekstack-${local.short_region}-atlantis-vault-key" = {
+      rotation_period = "7776000s"
+    }
   }
 }

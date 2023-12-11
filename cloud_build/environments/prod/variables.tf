@@ -1,0 +1,25 @@
+/**
+ * Variables for cloud build
+ *
+ * Copyright 2023 Translucent Computing Inc.
+ */
+
+variable "project_id" {
+  description = "Google Cloud project ID to used to created the Cloud Build triggers."
+  type        = string
+}
+
+variable "region" {
+  description = "The Cloud Build region for the trigger."
+  type        = string
+}
+
+variable "data_ar_bucket" {
+  description = "The GCS bucket where the Artifact Registry configuration is stored."
+  type        = string
+}
+
+variable "data_ar_bucket_prefix" {
+  description = "The GCS bucket prefix where the Artifact Registry configuration is stored."
+  type        = string
+}

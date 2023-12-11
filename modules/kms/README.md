@@ -1,3 +1,101 @@
+# Google KMS Module
+
+This module allows creating and managing KMS crypto keys and IAM bindings at both the keyring and crypto key level. An existing keyring can be used, or a new one can be created and managed by the module if needed.
+
+When using an existing keyring be mindful about applying IAM bindings, as all bindings used by this module are authoritative, and you might inadvertently override bindings managed by the keyring creator.
+
+## Examples
+
+### Using an existing keyring
+
+```hcl
+module "kms" {
+  source     = "../modules/kms"
+  project_id = "my-project"
+  iam = {
+    "roles/cloudkms.admin" = ["user:user1@example.com"]
+  }
+  keyring        = { location = "europe-west1", name = "test" }
+  keyring_create = false
+  keys           = { key-a = {}, key-b = {}, key-c = {} }
+}
+```
+
+### Keyring creation and crypto key rotation and IAM roles
+
+```hcl
+module "kms" {
+  source     = "../modules/kms"
+  project_id = "my-project"
+  keyring = {
+    location = "europe-west1"
+    name     = "test"
+  }
+  keys = {
+    key-a = {
+      iam = {
+        "roles/cloudkms.admin" = ["user:user3@example.com"]
+      }
+    }
+    key-b = {
+      rotation_period = "604800s"
+      iam_bindings_additive = {
+        key-b-iam1 = {
+          key    = "key-b"
+          member = "user:am1@example.com"
+          role   = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
+        }
+      }
+    }
+    key-c = {
+      labels = {
+        env = "test"
+      }
+    }
+  }
+}
+```
+
+### Crypto key purpose
+
+```hcl
+module "kms" {
+  source     = "../modules/kms"
+  project_id = "my-project"
+  keyring = {
+    location = "europe-west1"
+    name     = "test"
+  }
+  keys = {
+    key-a = {
+      purpose = "ASYMMETRIC_SIGN"
+      version_template = {
+        algorithm        = "EC_SIGN_P384_SHA384"
+        protection_level = "HSM"
+      }
+    }
+  }
+}
+```
+
+### Import job
+
+```hcl
+module "kms" {
+  source     = "../modules/kms"
+  project_id = "my-project"
+  keyring = {
+    location = "europe-west1"
+    name     = "test"
+  }
+  import_job = {
+    id               = "my-import-job"
+    import_method    = "RSA_OAEP_3072_SHA1_AES_256"
+    protection_level = "SOFTWARE"
+  }
+}
+```
+
 <!-- BEGINNING OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
 ## Inputs
 

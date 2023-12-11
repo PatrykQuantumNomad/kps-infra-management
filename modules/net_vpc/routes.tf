@@ -1,0 +1,98 @@
+/**
+ * Route resources for VPC module
+ *
+ * Copyright 2023 Translucent Computing Inc.
+ */
+
+locals {
+  _googleapis_ranges = {
+    private      = "199.36.153.8/30"
+    private-6    = "2600:2d00:2:2000::/64"
+    restricted   = "199.36.153.4/30"
+    restricted-6 = "2600:2d00:2:1000::/64"
+  }
+  _googleapis_routes = {
+    for k, v in local._googleapis_ranges : "${k}-googleapis" => {
+      description   = "Terraform-managed."
+      dest_range    = v
+      next_hop      = "default-internet-gateway"
+      next_hop_type = "gateway"
+      priority      = 1000
+      tags          = null
+    }
+    if(
+      var.vpc_create &&
+      lookup(coalesce(var.create_googleapis_routes, {}), k, false)
+    )
+  }
+  _routes = merge(local._googleapis_routes, coalesce(var.routes, {}))
+  routes = {
+    gateway    = { for k, v in local._routes : k => v if v.next_hop_type == "gateway" }
+    ilb        = { for k, v in local._routes : k => v if v.next_hop_type == "ilb" }
+    instance   = { for k, v in local._routes : k => v if v.next_hop_type == "instance" }
+    ip         = { for k, v in local._routes : k => v if v.next_hop_type == "ip" }
+    vpn_tunnel = { for k, v in local._routes : k => v if v.next_hop_type == "vpn_tunnel" }
+  }
+}
+
+resource "google_compute_route" "gateway" {
+  for_each         = local.routes.gateway
+  project          = var.project_id
+  network          = local.network.name
+  name             = "${var.name}-${each.key}"
+  description      = each.value.description
+  dest_range       = each.value.dest_range
+  priority         = each.value.priority
+  tags             = each.value.tags
+  next_hop_gateway = each.value.next_hop
+}
+
+resource "google_compute_route" "ilb" {
+  for_each     = local.routes.ilb
+  project      = var.project_id
+  network      = local.network.name
+  name         = "${var.name}-${each.key}"
+  description  = each.value.description
+  dest_range   = each.value.dest_range
+  priority     = each.value.priority
+  tags         = each.value.tags
+  next_hop_ilb = each.value.next_hop
+}
+
+resource "google_compute_route" "instance" {
+  for_each          = local.routes.instance
+  project           = var.project_id
+  network           = local.network.name
+  name              = "${var.name}-${each.key}"
+  description       = each.value.description
+  dest_range        = each.value.dest_range
+  priority          = each.value.priority
+  tags              = each.value.tags
+  next_hop_instance = each.value.next_hop
+  # not setting the instance zone will trigger a refresh
+  next_hop_instance_zone = regex("zones/([^/]+)/", each.value.next_hop)[0]
+}
+
+resource "google_compute_route" "ip" {
+  for_each    = local.routes.ip
+  project     = var.project_id
+  network     = local.network.name
+  name        = "${var.name}-${each.key}"
+  description = each.value.description
+  dest_range  = each.value.dest_range
+  priority    = each.value.priority
+  tags        = each.value.tags
+  next_hop_ip = each.value.next_hop
+}
+
+resource "google_compute_route" "vpn_tunnel" {
+  for_each            = local.routes.vpn_tunnel
+  project             = var.project_id
+  network             = local.network.name
+  name                = "${var.name}-${each.key}"
+  description         = each.value.description
+  dest_range          = each.value.dest_range
+  priority            = each.value.priority
+  tags                = each.value.tags
+  next_hop_vpn_tunnel = each.value.next_hop
+}
