@@ -20,8 +20,8 @@ module "workstation_cluster" {
   id         = var.workstation_cluster_id
   location   = var.region
   network_config = {
-    network    = data.terraform_remote_state.vpc.outputs.id
-    subnetwork = data.terraform_remote_state.vpc.outputs.subnet_ids["${var.region}/tc-tekstack-kps-${var.short_region}-prod-subnet"]
+    network    = data.terraform_remote_state.vpc.outputs.vpc_id
+    subnetwork = data.terraform_remote_state.vpc.outputs.vpc_subnet_ids["${var.region}/tc-tekstack-kps-${var.short_region}-prod-subnet"]
   }
   workstation_configs = {
     kps-workstation-config = {

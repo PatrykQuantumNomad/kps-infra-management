@@ -10,11 +10,6 @@ include "root" {
   path = find_in_parent_folders()
 }
 
-# Include the module
-terraform {
-  source = "../../../modules//net_vpc"
-}
-
 locals {
   # Automatically load environment-level variables
   environment_vars = read_terragrunt_config("env.hcl")
@@ -34,39 +29,12 @@ locals {
 # Inputs for modules
 inputs = {
   project_id              = local.project_id
-  name                    = "tc-tekstack-kps-prod-vpc"
-  mtu                     = 1460
-  auto_create_subnetworks = false
-  routing_mode            = "REGIONAL"
+  region                  = local.region
+  short_region            = local.short_region
+  region_secondary        = local.region_secondary
+  short_region_secondary  = local.short_region_secondary
+  group                   = local.group_devops
 
-  subnets = [
-    {
-      ip_cidr_range         = "10.150.0.0/24" # 10.150.0.0 - 10.150.0.255
-      name                  = "tc-tekstack-kps-${local.short_region}-prod-subnet"
-      region                = local.region
-      enable_private_access = true
-      iam_bindings = {
-        subnet-1-iam = {
-          members = ["group:${local.group_devops}"]
-          role    = "roles/compute.networkUser"
-        }
-      }
-      flow_logs_config = {
-        flow_sampling        = 1
-        aggregation_interval = "INTERVAL_5_MIN"
-        metadata             = "INCLUDE_ALL_METADATA"
-      }
-    },
-    {
-      ip_cidr_range         = "10.151.0.0/24" # 10.151.0.0 - 10.151.0.255
-      name                  = "tc-tekstack-kps-${local.short_region_secondary}-prod-subnet"
-      region                = local.region_secondary
-      enable_private_access = true
-      flow_logs_config = {
-        flow_sampling        = 1
-        aggregation_interval = "INTERVAL_5_MIN"
-        metadata             = "INCLUDE_ALL_METADATA"
-      }
-    }
-  ]
+  region_range            = "10.150.0.0/24" # 10.150.0.0 - 10.150.0.255
+  region_secondary_range  = "10.151.0.0/24" # 10.151.0.0 - 10.151.0.255
 }
