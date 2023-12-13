@@ -31,5 +31,5 @@ terraform {
 inputs = {
   cluster_issuer_name             = "letsencrypt-staging"
   acme_url_server                 = "https://acme-staging-v02.api.letsencrypt.org/directory"
-  self_signed_cluster_issuer_name = "self-signed-cluster-issuer-staging"
+  self_signed_cluster_issuer_name = "self-signed-staging"
 }
