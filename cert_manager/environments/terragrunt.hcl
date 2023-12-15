@@ -18,7 +18,7 @@
 #==========================================================================
 locals {
   # Automatically load environment-level variables
-  environment_vars = read_terragrunt_config("${get_terragrunt_dir()}/_common_config/env.hcl")
+  environment_vars = read_terragrunt_config("${get_parent_terragrunt_dir()}/_common_config/env.hcl")
 
   # Unpack variables for easy access
   project_id = local.environment_vars.locals.project_id
