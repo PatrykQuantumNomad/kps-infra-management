@@ -5,7 +5,7 @@
  */
 
 
-# Retrieve artifact registry from TF state
+# Retrieve VPC from TF state
 data "terraform_remote_state" "vpc" {
   backend = "gcs"
   config = {

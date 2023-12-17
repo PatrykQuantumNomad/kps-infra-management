@@ -14,3 +14,18 @@ output "vpc_subnet_ids" {
   description = "Map of subnet IDs keyed by name."
   value       = module.vpc.subnet_ids
 }
+
+output "firewall_default_rules" {
+  description = "Default firewall rules."
+  value = module.firewall.default_rules
+}
+
+output "atlantis_domain" {
+  description = "Atlantis domain."
+  value       = var.atlantis_domain
+}
+
+output "atlantis_ip" {
+  description = "Atlantis IP."
+  value       = module.addresses.global_addresses["${var.ingress_ip_name}"]
+}

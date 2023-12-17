@@ -37,4 +37,11 @@ inputs = {
 
   region_range            = "10.150.0.0/24" # 10.150.0.0 - 10.150.0.255
   region_secondary_range  = "10.151.0.0/24" # 10.151.0.0 - 10.151.0.255
+
+  ingress_ip_name         = "tc-tekstack-kps-prod-atlantis-ip"
+  egress_ip_name          = "tc-tekstack-kps-prod-nat-ip"
+
+  atlantis_zone   = "tekstackapps"
+  atlantis_domain = "atlantis.kps.tekstackapps.com"
+
 }

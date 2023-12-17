@@ -340,9 +340,12 @@ resource "google_compute_instance_template" "default" {
   disk {
     auto_delete  = var.boot_disk.auto_delete
     boot         = true
+    device_name  = var.boot_disk.device_name
     disk_size_gb = var.boot_disk.initialize_params.size
     disk_type    = var.boot_disk.initialize_params.type
     source_image = var.boot_disk.initialize_params.image
+    type         = "PERSISTENT"
+    mode         = "READ_WRITE"
   }
 
   dynamic "confidential_instance_config" {

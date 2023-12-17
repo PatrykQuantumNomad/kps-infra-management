@@ -51,6 +51,18 @@ module "firewall" {
   network    = module.vpc.name
 }
 
+# Create external addresses
+module "addresses" {
+  source     = "../../../modules/net_address"
+  project_id = var.project_id
+  global_addresses = {
+    "${var.ingress_ip_name}" = {}
+  }
+  external_addresses = {
+    "${var.egress_ip_name}" = { region = var.region }
+  }
+}
+
 # Create NAT for na-ne2 region
 module "nat_na-ne2" {
   source         = "../../../modules/net_cloudnat"
@@ -58,4 +70,21 @@ module "nat_na-ne2" {
   region         = var.region
   name           = "tc-tekstack-kps-${var.short_region}-nat"
   router_network = module.vpc.name
+  addresses = [
+    module.addresses.external_addresses["${var.egress_ip_name}"].self_link,
+  ]
+  logging_filter = "ERRORS_ONLY"
+}
+
+# Manage domains for the tekstackapps domain
+module "dns" {
+  source     = "../../../modules/dns"
+  project_id = var.project_id
+  name       = var.atlantis_zone
+  recordsets = {
+    "A ${var.atlantis_domain}" = {
+      records = [module.addresses.global_addresses["${var.ingress_ip_name}"].address],
+      ttl = 300,
+    }
+  }
 }

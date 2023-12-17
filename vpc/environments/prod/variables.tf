@@ -46,3 +46,23 @@ variable "region_secondary_range" {
   description = "CDIR range for the secondary region subnet"
   type        = string
 }
+
+variable "ingress_ip_name" {
+  type        = string
+  description = "Field that carries the ingress IP reserved."
+}
+
+variable "egress_ip_name" {
+  type        = string
+  description = "Field that carries the egress IP reserverd."
+}
+
+variable "atlantis_domain" {
+  type        = string
+  description = "Field that carries a domains that must be created as A records within a GCP dns zone."
+}
+
+variable "atlantis_zone" {
+  type        = string
+  description = "Field that carries the DNS Zone where the A redords is going to be created."
+}
