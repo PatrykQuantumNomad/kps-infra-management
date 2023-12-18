@@ -10,9 +10,14 @@ include "root" {
   path = find_in_parent_folders()
 }
 
+# Include the infra
+terraform {
+  source = "${get_terragrunt_dir()}/../../infra"
+}
+
 locals {
   # Automatically load environment-level variables
-  environment_vars = read_terragrunt_config("env.hcl")
+  environment_vars = read_terragrunt_config(find_in_parent_folders("env.hcl"))
 
   # Unpack variables for easy access
   project_id             = local.environment_vars.locals.project_id
@@ -28,6 +33,7 @@ locals {
 
 # Inputs for modules
 inputs = {
+  environment             = "prod"
   project_id              = local.project_id
   region                  = local.region
   short_region            = local.short_region
@@ -43,5 +49,4 @@ inputs = {
 
   atlantis_zone   = "tekstackapps"
   atlantis_domain = "atlantis.kps.tekstackapps.com"
-
 }

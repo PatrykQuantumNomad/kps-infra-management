@@ -66,3 +66,8 @@ variable "atlantis_zone" {
   type        = string
   description = "Field that carries the DNS Zone where the A redords is going to be created."
 }
+
+variable "environment" {
+  description = "The deployment environment."
+  type        = string
+}
