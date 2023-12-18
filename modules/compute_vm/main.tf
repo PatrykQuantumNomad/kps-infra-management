@@ -360,6 +360,7 @@ resource "google_compute_instance_template" "default" {
     iterator = config
     content {
       auto_delete = config.value.options.auto_delete
+      boot        = false
       device_name = config.value.device_name != null ? config.value.device_name : config.value.name
       # Cannot use `source` with any of the fields in
       # [disk_size_gb disk_name disk_type source_image labels]

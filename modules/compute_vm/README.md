@@ -444,7 +444,6 @@ module "template-confidential-example" {
   }]
 }
 
-# tftest modules=2 resources=2 inventory=confidential.yaml
 ```
 
 ### Disk encryption with Cloud KMS
