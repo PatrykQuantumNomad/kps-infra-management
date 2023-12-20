@@ -95,6 +95,16 @@ variable "startup_script_path" {
   type        = string
 }
 
+variable "instance_script_path" {
+  description = "Path to the instance details script. The script is used to retrieve info about the instance."
+  type        = string
+}
+
+variable "working_path" {
+  description = "The absolute path where Terragrunt runs Terraform commands."
+  type        = string
+}
+
 variable "template_name" {
   type        = string
   description = "Field that carries the template name prefix"
@@ -105,8 +115,8 @@ variable "template_machine_type" {
   description = "Field that carries the machine type to be used while creating new instances"
 }
 
-variable "environment_label" {
-  description = "The label of the environment"
+variable "environment" {
+  description = "The deployment environment."
   type        = string
 }
 
@@ -148,4 +158,9 @@ variable "instance_group_name" {
 variable "instance_template_image" {
   type        = string
   description = "Field that carries the operational system image"
+}
+
+variable "impersonate_account" {
+  type        = string
+  description = "The service account that TF used for Google provider."
 }

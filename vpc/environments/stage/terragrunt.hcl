@@ -29,11 +29,14 @@ locals {
   short_region_secondary = local.environment_vars.locals.short_region_secondary
 
   group_devops           = local.environment_vars.locals.group_devops
+
+  # This will get the directory name 'stage'
+  environment = basename(path_relative_to_include())
 }
 
 # Inputs for modules
 inputs = {
-  environment             = "stage"
+  environment             = local.environment
   project_id              = local.project_id
   region                  = local.region
   short_region            = local.short_region
@@ -44,10 +47,10 @@ inputs = {
   region_range            = "10.150.0.0/27" # 10.150.0.0 - 10.150.0.31
   region_secondary_range  = "10.151.0.0/27" # 10.151.0.0 - 10.151.0.31
 
-  ingress_ip_name         = "tc-tekstack-kps-stage-atlantis-ip"
-  egress_ip_name          = "tc-tekstack-kps-stage-nat-ip"
+  ingress_ip_name         = "tc-tekstack-kps-${local.environment}-atlantis-ip"
+  egress_ip_name          = "tc-tekstack-kps-${local.environment}-nat-ip"
 
   atlantis_zone   = "tekstackapps"
-  atlantis_domain = "atlantis-stage.kps.tekstackapps.com"
+  atlantis_domain = "atlantis-${local.environment}.kps.tekstackapps.com"
 
 }

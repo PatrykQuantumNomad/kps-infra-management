@@ -7,18 +7,21 @@
 
 locals {
   # Automatically load environment-level variables
-  environment_vars = read_terragrunt_config("${get_terragrunt_dir()}/env.hcl")
+  environment_vars = read_terragrunt_config(find_in_parent_folders("env.hcl"))
 
   # Unpack variables for easy access
-  project_id               = local.environment_vars.locals.project_id
-  region                   = local.environment_vars.locals.region
-  zone1                    = local.environment_vars.locals.zone1
+  project_id                = local.environment_vars.locals.project_id
+  region                    = local.environment_vars.locals.region
+  zone1                     = local.environment_vars.locals.zone1
 
-  service_account          = local.environment_vars.locals.service_account
-  bucket_name              = local.environment_vars.locals.bucket_name
+  service_account           = local.environment_vars.locals.service_account
+  bucket_name               = local.environment_vars.locals.bucket_name
 
-  terraform_version        = local.environment_vars.locals.terraform_version
-  provider_google_version  = local.environment_vars.locals.provider_google_version
+  terraform_version         = local.environment_vars.locals.terraform_version
+  provider_google_version   = local.environment_vars.locals.provider_google_version
+  provider_external_version = local.environment_vars.locals.provider_external_version
+  provider_time_version     = local.environment_vars.locals.provider_time_version
+  provider_random_version   = local.environment_vars.locals.provider_random_version
 }
 
 
@@ -53,6 +56,15 @@ terraform {
     }
     google-beta = {
       version = "${local.provider_google_version}"
+    }
+    external = {
+      version = "${local.provider_external_version}"
+    }
+    time = {
+      version = "${local.provider_time_version}"
+    }
+    random = {
+      version = "${local.provider_random_version}"
     }
   }
 }

@@ -19,14 +19,19 @@ data "google_compute_image" "debian" {
   project = "debian-cloud"
 }
 
+resource "random_string" "suffix" {
+  length  = 5
+  special = false
+}
 
 locals {
   firewall_rules = data.terraform_remote_state.vpc.outputs.firewall_default_rules
+  filename       = "${var.working_path}/instance_details_${random_string.suffix.result}.json"
 }
 
 # Create service account for Atlantic Compute VM
 module "compute_sa" {
-  source     = "../../../modules/iam_service_account"
+  source     = "../../../../../../modules/iam_service_account"
   project_id = var.project_id
   name       = var.compute_instance_service_account
   iam_project_roles = {
@@ -42,7 +47,7 @@ resource "google_compute_disk" "data_disk" {
   type    = "pd-standard"
   size    = var.disk_size
   labels  =  {
-    environment = var.environment_label,
+    environment = var.environment,
     project     = "kps"
   }
 
@@ -50,13 +55,13 @@ resource "google_compute_disk" "data_disk" {
 
 # Create instance template for Atlantic Compute VM
 module "instance_template" {
-  source        = "../../../modules/compute_vm"
+  source        = "../../../../../../modules/compute_vm"
   project_id    = var.project_id
   zone          = var.zone
   name          = var.template_name
   description   = "Atlantis Terraform CI/CD VM."
   labels        =  {
-    environment = var.environment_label,
+    environment = var.environment,
     project     = "kps"
   }
 
@@ -67,7 +72,7 @@ module "instance_template" {
 
   network_interfaces = [{
     network    = data.terraform_remote_state.vpc.outputs.vpc_id
-    subnetwork = data.terraform_remote_state.vpc.outputs.vpc_subnet_ids["${var.region}/tc-tekstack-kps-${var.short_region}-prod-subnet"]
+    subnetwork = data.terraform_remote_state.vpc.outputs.vpc_subnet_ids["${var.region}/tc-tekstack-kps-${var.short_region}-${var.environment}-subnet"]
   }]
 
   service_account = {
@@ -142,7 +147,7 @@ module "instance_template" {
 }
 
 module "mig" {
-  source               = "../../../modules/compute_mig"
+  source               = "../../../../../../modules/compute_mig"
   project_id           = var.project_id
   location             = var.zone
   name                 = var.instance_group_name
@@ -156,7 +161,7 @@ module "mig" {
 }
 
 module "glb" {
-  source     = "../../../modules/net_lb_app_ext"
+  source     = "../../../../../../modules/net_lb_app_ext"
   name       = "tc-tekstack-kps-https-lb"
   project_id = var.project_id
   use_classic_version = false
@@ -218,11 +223,29 @@ module "glb" {
   }
 }
 
-# Data mapped to return the list of instances within our newly created instance_group.
-data "google_compute_instance_group" "atlantis_instance_group" {
-  self_link = module.mig.group_manager.id
+resource "time_sleep" "wait_after_mig" {
+  depends_on = [module.mig]
+  create_duration = "30s" # wait a bit after mig creation
 }
 
-data "google_compute_instance" "atlantis_instance" {
-  self_link = tolist(data.google_compute_instance_group.atlantis_instance_group.instances)[0]
+# Retrieve access token
+data "google_service_account_access_token" "default" {
+  depends_on = [module.mig]
+  target_service_account = var.impersonate_account
+  scopes                 = ["cloud-platform"]
+  lifetime               = "300s"
+}
+
+# query for the instance in the group until it is running
+resource "null_resource" "get_instance_details" {
+
+  provisioner "local-exec" {
+    command = "${var.instance_script_path} ${var.instance_group_name} ${var.zone} ${var.project_id} ${data.google_service_account_access_token.default.access_token} ${local.filename}"
+  }
+
+  triggers = {
+    always_run = "${timestamp()}"
+  }
+
+  depends_on = [time_sleep.wait_after_mig]
 }
