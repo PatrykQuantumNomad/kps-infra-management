@@ -1,28 +1,55 @@
+# TERRAGRUNT CONFIGURATION
+#
+# Global configuration for all the environments
+#
+# Copyright 2023 Translucent Computing Inc.
+
+locals {
+  # Automatically load environment-level variables
+  environment_vars = read_terragrunt_config("${get_terragrunt_dir()}/env.hcl")
+
+  # Unpack variables for easy access
+  project_id                = local.environment_vars.locals.project_id
+  region                    = local.environment_vars.locals.region
+  zone1                     = local.environment_vars.locals.zone1
+
+  bucket_name               = local.environment_vars.locals.bucket_name
+
+  terraform_version         = local.environment_vars.locals.terraform_version
+  provider_google_version   = local.environment_vars.locals.provider_google_version
+}
+
+
+# Configure Terragrunt to automatically store tfstate files in an GCS bucket.
 remote_state {
-  backend  = "gcs"
+  backend = "gcs"
   generate = {
     path      = "backend.tf"
-    if_exists = "overwrite"
+    if_exists = "overwrite_terragrunt"
   }
   config = {
-    bucket = get_env("BUCKET_NAME")
-    prefix = "${get_env("BUCKET_PREFIX")}"
+    project                     = "${local.project_id}"
+    location                    = "${local.region}"
+    bucket                      = "${local.bucket_name}"
+    prefix                      = "service_accounts"
+    skip_bucket_creation        = true
   }
 }
 
+# Generate Terraform and Provider versions
 generate "versions" {
   path      = "versions.tf"
   if_exists = "overwrite_terragrunt"
   contents  = <<EOF
 terraform {
-  required_version = "${get_env("TERRAFORM_VERSION")}"
+  required_version = "${local.terraform_version}"
 
   required_providers {
     google = {
-      version = "${get_env("GOOGLE_PROVIDER_VERSION")}"
+      version = "${local.provider_google_version}"
     }
     google-beta = {
-        version = "${get_env("GOOGLE_PROVIDER_VERSION")}"
+      version = "${local.provider_google_version}"
     }
   }
 }
