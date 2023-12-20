@@ -340,9 +340,12 @@ resource "google_compute_instance_template" "default" {
   disk {
     auto_delete  = var.boot_disk.auto_delete
     boot         = true
+    device_name  = var.boot_disk.device_name
     disk_size_gb = var.boot_disk.initialize_params.size
     disk_type    = var.boot_disk.initialize_params.type
     source_image = var.boot_disk.initialize_params.image
+    type         = "PERSISTENT"
+    mode         = "READ_WRITE"
   }
 
   dynamic "confidential_instance_config" {
@@ -357,6 +360,7 @@ resource "google_compute_instance_template" "default" {
     iterator = config
     content {
       auto_delete = config.value.options.auto_delete
+      boot        = false
       device_name = config.value.device_name != null ? config.value.device_name : config.value.name
       # Cannot use `source` with any of the fields in
       # [disk_size_gb disk_name disk_type source_image labels]

@@ -43,6 +43,7 @@ variable "attached_disks" {
       }),
       {
         auto_delete  = true
+        boot         = false
         mode         = "READ_WRITE"
         replica_zone = null
         type         = "pd-balanced"
@@ -74,6 +75,7 @@ variable "boot_disk" {
   description = "Boot disk properties."
   type = object({
     auto_delete       = optional(bool, true)
+    device_name       = optional(string)
     snapshot_schedule = optional(string)
     source            = optional(string)
     initialize_params = optional(object({

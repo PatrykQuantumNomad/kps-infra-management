@@ -7,7 +7,7 @@ terraform {
       version = "5.8.0"
     }
     google-beta = {
-        version = "5.8.0"
+      version = "5.8.0"
     }
   }
 }

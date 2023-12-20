@@ -3,6 +3,7 @@
  *
  * Copyright 2023 Translucent Computing Inc.
  */
+
 variable "auto_create_subnetworks" {
   description = "Set to true to create an auto mode subnet, defaults to custom mode."
   type        = bool

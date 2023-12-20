@@ -3,6 +3,7 @@
  *
  * Copyright 2023 Translucent Computing Inc.
  */
+
 locals {
   _rules = merge(
     local._rules_egress, local._rules_ingress
