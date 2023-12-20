@@ -1,0 +1,45 @@
+<!-- BEGINNING OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| boot\_disk\_name | Field that carries the boot disk name | `string` | n/a | yes |
+| boot\_disk\_size | Field that carries the boot disk size | `number` | n/a | yes |
+| compute\_instance\_service\_account | Field that carries the name of the service account used within Atlantis compute instance | `string` | n/a | yes |
+| data\_disk\_backup\_policy\_day | Field that carries the backup day of execution | `string` | n/a | yes |
+| data\_disk\_backup\_policy\_retention\_max\_days | Maximum age of the snapshot that is allowed to be kept. | `number` | n/a | yes |
+| data\_disk\_backup\_policy\_time | Field that carries the backup time of execution | `string` | n/a | yes |
+| data\_vpc\_bucket | The GCS bucket where the VPC configuration is stored. | `string` | n/a | yes |
+| data\_vpc\_bucket\_prefix | The GCS bucket prefix where the VPC configuration is stored. | `string` | n/a | yes |
+| disk\_name | Field that carries the disk name | `string` | n/a | yes |
+| disk\_size | Field that carries the disk size | `number` | n/a | yes |
+| enforce\_security\_policy | Enforce security policy. | `bool` | `true` | no |
+| environment | The deployment environment. | `string` | n/a | yes |
+| glb\_hc\_healthy\_threshold | Field that carries the healthcheck healthy threshold | `number` | n/a | yes |
+| glb\_hc\_interval | Field that carries the healthcheck interval | `number` | n/a | yes |
+| glb\_hc\_timeout | Field that carries the healthcheck timeout | `number` | n/a | yes |
+| glb\_hc\_unhealthy\_threshold | Field that carries the healthcheck unhealthy threshold | `number` | n/a | yes |
+| glb\_security\_policy\_name | Field that carries the Cloud armor policy name | `string` | n/a | yes |
+| group | User group that has access to workstation cluster and config. | `string` | n/a | yes |
+| impersonate\_account | The service account that TF used for Google provider. | `string` | n/a | yes |
+| instance\_group\_name | Field that carries the instance group name | `string` | n/a | yes |
+| instance\_group\_port\_name | Field that carries the instance group port name | `string` | n/a | yes |
+| instance\_script\_path | Path to the instance details script. The script is used to retrieve info about the instance. | `string` | n/a | yes |
+| instance\_template\_image | Field that carries the operational system image | `string` | n/a | yes |
+| project\_id | Google Cloud project ID to use. | `string` | n/a | yes |
+| region | The region where to deploy Atlantis Compute VM | `string` | n/a | yes |
+| service\_account\_roles | Field that carries the list of roles to be mapped to the service account | `list(string)` | n/a | yes |
+| short\_region | The short name version of the region where to deploy Atlantis Compute VM | `string` | n/a | yes |
+| startup\_script\_path | Path to the startup script | `string` | n/a | yes |
+| template\_machine\_type | Field that carries the machine type to be used while creating new instances | `string` | n/a | yes |
+| template\_name | Field that carries the template name prefix | `string` | n/a | yes |
+| working\_path | The absolute path where Terragrunt runs Terraform commands. | `string` | n/a | yes |
+| zone | Compute zone. | `string` | n/a | yes |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| atlantis\_vm\_details | The details of the running instance |
+
+<!-- END OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
