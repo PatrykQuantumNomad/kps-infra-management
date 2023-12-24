@@ -16,7 +16,7 @@ data "terraform_remote_state" "artifact_registry" {
 locals {
   # Image names
   image_developer_tools = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/developer-tools"
-  image_atlantis = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/atlantis-custom"
+  image_atlantis_vm     = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/atlantis-vm"
 }
 
 # Create service account for the cloud build triggers
@@ -38,40 +38,40 @@ module "image_triggers" {
   project_id = var.project_id
   location   = var.region
   triggers   = {
-    developer-tools = {
-      filename        = "cloudbuild.yaml"
-      included_files  = null
-      service_account = module.cb_sa.id
-      template = {
-        branch_name = "^master$"
-        project_id  = var.project_id
-        repo_name   = "bitbucket_tcinc_iac-developer-tools"
-        tag_name    = null
-      }
-      git_file_source = {
-        path      = "cloudbuild.yaml"
-        repo_type = "CLOUD_SOURCE_REPOSITORIES"
-      }
-      substitutions = {
-        _IMAGE = local.image_developer_tools
-      }
-    }
+    # developer-tools = {
+    #   filename        = "cloudbuild.yaml"
+    #   included_files  = null
+    #   service_account = module.cb_sa.id
+    #   template = {
+    #     branch_name = "^master$"
+    #     project_id  = var.project_id
+    #     repo_name   = "bitbucket_tcinc_iac-developer-tools"
+    #     tag_name    = null
+    #   }
+    #   git_file_source = {
+    #     path      = "cloudbuild.yaml"
+    #     repo_type = "CLOUD_SOURCE_REPOSITORIES"
+    #   }
+    #   substitutions = {
+    #     _IMAGE = local.image_developer_tools
+    #   }
+    # }
     atlantis = {
-      filename        = "cloudbuild.yaml"
+      filename        = "atlantis-vm/cloudbuild.yaml"
       included_files  = null
       service_account = module.cb_sa.id
       template = {
         branch_name = "^master$"
         project_id  = var.project_id
-        repo_name   = "bitbucket_tcinc_kps-deployment"
+        repo_name   = "bitbucket_tcinc_kps-images"
         tag_name    = null
       }
       git_file_source = {
-        path      = "cloudbuild.yaml"
+        path      = "atlantis-vm/cloudbuild.yaml"
         repo_type = "CLOUD_SOURCE_REPOSITORIES"
       }
       substitutions = {
-        _IMAGE = local.image_atlantis
+        _IMAGE = local.image_atlantis_vm
       }
     }
   }
