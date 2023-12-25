@@ -58,7 +58,7 @@ module "image_triggers" {
     # }
     atlantis = {
       filename        = "atlantis-vm/cloudbuild.yaml"
-      included_files  = null
+      included_files  =  ["atlantis-vm/**"]
       service_account = module.cb_sa.id
       template = {
         branch_name = "^master$"
