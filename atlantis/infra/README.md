@@ -3,10 +3,13 @@
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| atlantis\_config\_path | Path to atlantis repo config file. | `string` | n/a | yes |
 | atlantis\_data\_dir | Atlantis data directory. | `string` | n/a | yes |
 | atlantis\_image | Atlantis image to use. | `string` | n/a | yes |
 | atlantis\_port | Atlantis server port to bind to. | `number` | n/a | yes |
 | atlantis\_repo\_allow\_list | Atlantis requires you to specify an allowlist of repositories it will accept webhooks from. | `list(string)` | n/a | yes |
+| bitbucket\_ip\_ranges\_ip4 | List of IP4 range for BitBucket to used as a whitelist. | `list(string)` | n/a | yes |
+| bitbucket\_ip\_ranges\_ip6 | List of IP6 range for BitBucket to used as a whitelist. | `list(string)` | n/a | yes |
 | block\_project\_ssh\_keys\_enabled | Blocks the use of project-wide publich SSH keys | `bool` | `false` | no |
 | boot\_disk\_name | Field that carries the boot disk name | `string` | n/a | yes |
 | boot\_disk\_size | Field that carries the boot disk size | `number` | n/a | yes |
@@ -26,6 +29,7 @@
 | glb\_hc\_timeout | Field that carries the healthcheck timeout | `number` | n/a | yes |
 | glb\_hc\_unhealthy\_threshold | Field that carries the healthcheck unhealthy threshold | `number` | n/a | yes |
 | glb\_security\_policy\_name | Field that carries the Cloud armor policy name | `string` | n/a | yes |
+| glb\_security\_policy\_name\_iap | Field that carries the Cloud armor IAP policy name | `string` | n/a | yes |
 | google\_logging\_enabled | Enable Google Cloud Logging | `bool` | `true` | no |
 | google\_logging\_use\_fluentbit | Enable Google Cloud Logging using Fluent Bit | `bool` | `false` | no |
 | google\_monitoring\_enabled | Enable Google Cloud Monitoring | `bool` | `true` | no |

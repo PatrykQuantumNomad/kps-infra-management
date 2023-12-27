@@ -4,11 +4,6 @@
  * Copyright 2023 Translucent Computing Inc.
  */
 
-locals {
-  ip4_ranges_groups = chunklist(var.bitbucket_ip_ranges_ip4, 5)
-  ip6_ranges_groups = chunklist(var.bitbucket_ip_ranges_ip6, 5)
-}
-
 resource "google_compute_security_policy" "atlantis_policy" {
   count       = var.enforce_security_policy ? 1 : 0
   name        = var.glb_security_policy_name

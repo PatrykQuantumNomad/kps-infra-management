@@ -43,7 +43,7 @@ locals {
   bitbucket_ip_ranges_file_ip6 = find_in_parent_folders("bitbucket_ips_ip6.txt")
 }
 
-# Inputs for modules
+# Inputs for infra
 inputs = {
   environment         = local.environment
   project_id          = local.project_id
