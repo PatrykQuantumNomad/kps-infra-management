@@ -19,9 +19,9 @@ locals {
 
   terraform_version         = local.environment_vars.locals.terraform_version
   provider_google_version   = local.environment_vars.locals.provider_google_version
-  provider_external_version = local.environment_vars.locals.provider_external_version
   provider_time_version     = local.environment_vars.locals.provider_time_version
   provider_random_version   = local.environment_vars.locals.provider_random_version
+  provider_cloudinit        = local.environment_vars.locals.provider_cloudinit
 }
 
 
@@ -52,19 +52,23 @@ terraform {
 
   required_providers {
     google = {
+      source = "hashicorp/google"
       version = "${local.provider_google_version}"
     }
     google-beta = {
       version = "${local.provider_google_version}"
     }
-    external = {
-      version = "${local.provider_external_version}"
-    }
     time = {
+      source = "hashicorp/time"
       version = "${local.provider_time_version}"
     }
     random = {
+      source = "hashicorp/random"
       version = "${local.provider_random_version}"
+    }
+    cloudinit = {
+      source = "hashicorp/cloudinit"
+      version = "${local.provider_cloudinit}"
     }
   }
 }

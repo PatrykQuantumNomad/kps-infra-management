@@ -7,7 +7,7 @@ SHELL := /usr/bin/env bash
 # Variables - Developer Tools
 REGISTRY_URL := gcr.io/cloud-foundation-cicd
 DOCKER_IMAGE_DEVELOPER_TOOLS := cft/developer-tools
-DOCKER_TAG_VERSION_DEVELOPER_TOOLS := 1.17.5
+DOCKER_TAG_VERSION_DEVELOPER_TOOLS := 1.18.2
 
 # Help target to display available commands
 .PHONY: help

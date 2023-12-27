@@ -13,27 +13,55 @@ data "terraform_remote_state" "vpc" {
   }
 }
 
-# Get disk image reference
-data "google_compute_image" "debian" {
-  family  = var.instance_template_image
-  project = "debian-cloud"
-}
+# Get project details
+data "google_project" "project" {}
 
+# Generate random string for filename
 resource "random_string" "suffix" {
   length  = 5
   special = false
 }
 
-locals {
-  firewall_rules = data.terraform_remote_state.vpc.outputs.firewall_default_rules
-  filename       = "${var.working_path}/instance_details_${random_string.suffix.result}.json"
+# Generate random string for network tags
+resource "random_string" "random" {
+  length  = 6
+  special = false
+  lower   = true
+  upper   = false
 }
 
-# Create service account for Atlantic Compute VM
+locals {
+  # Retrieve default firewall rules
+  firewall_rules = data.terraform_remote_state.vpc.outputs.firewall_default_rules
+
+  # Atlantis network traffic tags
+  atlantis_network_traffic_tags = ["atlantis-${random_string.random.result}"]
+
+  # Generate random file name for instance details script
+  filename = "${var.working_path}/instance_details_${random_string.suffix.result}.json"
+
+  # Atlantis UID and GID
+  atlantis_uid   = 10000
+
+  # Atlantis container ENV vars
+  env_vars = {
+    ATLANTIS_DATA_DIR         = var.atlantis_data_dir
+    ATLANTIS_PORT             = var.atlantis_port
+    ATLANTIS_REPO_ALLOWLIST   = join(",", var.atlantis_repo_allow_list)
+    ATLANTIS_ATLANTIS_URL     = "https://${data.terraform_remote_state.vpc.outputs.atlantis_domain}"
+    SERVICE_ACCOUNT_JSON      = base64decode(module.compute_sa.key.private_key)
+    ATLANTIS_UID              = local.atlantis_uid
+    ATLANTIS_GID              = local.atlantis_uid
+    ATLANTIS_REPO_CONFIG_JSON = jsonencode(yamldecode(file(var.atlantis_config_path)))
+  }
+}
+
+# Create service account for Atlantis Compute VM
 module "compute_sa" {
-  source     = "../../../../../../modules/iam_service_account"
-  project_id = var.project_id
-  name       = var.compute_instance_service_account
+  source            = "../../../../../../modules/iam_service_account"
+  project_id        = var.project_id
+  name              = var.compute_instance_service_account
+  generate_key      = true
   iam_project_roles = {
     "${var.project_id}" = var.service_account_roles
   }
@@ -53,16 +81,133 @@ resource "google_compute_disk" "data_disk" {
 
 }
 
+data "cloudinit_config" "config" {
+  gzip          = false
+  base64_encode = false
+
+  part {
+    filename     = "atlantis-chown-disk.service"
+    content_type = "text/cloud-config"
+    content = yamlencode({
+      write_files = [
+        {
+          path        = "/etc/systemd/system/atlantis-chown-disk.service"
+          permissions = "0644"
+          owner       = "root"
+          content     = <<EOF
+          [Unit]
+          Description=Change ownership of the mount path to the Atlantis uid
+          Wants=konlet-startup.service
+          After=konlet-startup.service
+          [Service]
+          ExecStart=/bin/chown ${local.atlantis_uid} /mnt/disks/gce-containers-mounts/gce-persistent-disks/${var.disk_name}
+          Restart=on-failure
+          RestartSec=30
+          StandardOutput=journal+console
+          [Install]
+          WantedBy=multi-user.target
+          EOF
+        }
+      ]
+    })
+  }
+
+  part {
+    filename     = "runcmda"
+    content_type = "text/cloud-config"
+    merge_type   = "list(append)+dict(no_replace, recurse_list)+str()"
+    content = yamlencode({
+      runcmd = [
+        "systemctl daemon-reload",
+        "systemctl start --no-block atlantis-chown-disk.service"
+      ]
+    })
+  }
+}
+
+# Create container for Atlantis server.
+module "container" {
+  source  = "terraform-google-modules/container-vm/google"
+  version = "3.1.0"
+
+  container = {
+    image = var.atlantis_image
+    securityContext = {
+      privileged = false
+    }
+    tty = true
+
+    env = [for key, value in local.env_vars : {
+      name  = key
+      value = value
+    }]
+
+    # Declare volumes to be mounted.
+    volumeMounts = [
+      {
+        mountPath = var.atlantis_data_dir
+        name      = var.disk_name
+        readOnly  = false
+      },
+    ]
+  }
+
+  # Declare the Volumes which will be used for mounting.
+  volumes = [
+    {
+      name = var.disk_name
+
+      gcePersistentDisk = {
+        pdName = var.disk_name
+        fsType = "ext4"
+      }
+    },
+  ]
+
+  restart_policy = "Always"
+}
+
+# Retrieve netblock IP ranges
+data "google_netblock_ip_ranges" "this" {
+  for_each = toset([
+    "health-checkers",
+    "legacy-health-checkers",
+    "iap-forwarders"
+  ])
+  range_type = each.key
+}
+
+module "firewall" {
+  source     = "../../../../../../modules/net_vpc_firewall"
+  project_id = var.project_id
+  network    = data.terraform_remote_state.vpc.outputs.vpc_id
+  default_rules_config = {
+    disabled = true
+  }
+  ingress_rules = {
+    allow-ingress-helth-checks = {
+      description        = "Allow ingress for health checks to Atlantis VM."
+      source_ranges      = distinct(concat(
+        data.google_netblock_ip_ranges.this["health-checkers"].cidr_blocks_ipv4,
+        data.google_netblock_ip_ranges.this["legacy-health-checkers"].cidr_blocks_ipv4,
+      ))
+      targets = local.atlantis_network_traffic_tags
+    }
+  }
+}
+
+
 # Create instance template for Atlantic Compute VM
 module "instance_template" {
-  source        = "../../../../../../modules/compute_vm"
-  project_id    = var.project_id
-  zone          = var.zone
-  name          = var.template_name
-  description   = "Atlantis Terraform CI/CD VM."
-  labels        =  {
-    environment = var.environment,
-    project     = "kps"
+  source         = "../../../../../../modules/compute_vm"
+  project_id     = var.project_id
+  zone           = var.zone
+  name           = var.template_name
+  description    = "Atlantis Terraform CI/CD VM."
+  labels         =  {
+    environment  = var.environment,
+    project      = "kps",
+    container-vm = module.container.vm_container_label
   }
 
   # Create an instance template
@@ -77,18 +222,22 @@ module "instance_template" {
 
   service_account = {
     email = module.compute_sa.email
+    scopes = ["https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/logging.write","https://www.googleapis.com/auth/monitoring","https://www.googleapis.com/auth/devstorage.full_control"]
   }
 
   metadata = {
-    enable-oslogin = "TRUE"
-    startup-script = templatefile(var.startup_script_path, { disk_name_tf_var = var.disk_name })
+    user-data                    = data.cloudinit_config.config.rendered
+    gce-container-declaration    = module.container.metadata_value
+    google-logging-enabled       = var.google_monitoring_enabled
+    google-logging-use-fluentbit = var.google_logging_use_fluentbit
+    google-monitoring-enabled    = var.google_monitoring_enabled
+    block-project-ssh-keys       = var.block_project_ssh_keys_enabled
+    enable-oslogin               = var.enable_oslogin
+    serial-port-enable           = false
   }
 
   # Define firewall tags
-  tags = [
-    tolist(local.firewall_rules["http"][0]["target_tags"])[0],
-    tolist(local.firewall_rules["ssh"][0]["target_tags"])[0]
-  ]
+  tags = concat(local.atlantis_network_traffic_tags,tolist(local.firewall_rules["ssh"][0]["target_tags"]))
 
   # Define instance scheduling
   instance_schedule = {
@@ -104,7 +253,7 @@ module "instance_template" {
     auto_delete = true
     device_name = var.boot_disk_name
     initialize_params = {
-      image     = data.google_compute_image.debian.self_link
+      image     = module.container.source_image
       size      = var.boot_disk_size
       type      = "pd-standard"
     }
@@ -146,6 +295,7 @@ module "instance_template" {
   }
 }
 
+# Create Compute managed instance group
 module "mig" {
   source               = "../../../../../../modules/compute_mig"
   project_id           = var.project_id
@@ -156,13 +306,53 @@ module "mig" {
   default_version_name = "primary"
   target_size          = 1
   named_ports = {
-    "${var.instance_group_port_name}" = 80
+    "${var.instance_group_port_name}" = var.atlantis_port
+  }
+
+  stateful_disks = {
+    "${var.disk_name}" = false
+  }
+
+  update_policy = {
+    type                           = "PROACTIVE"
+    minimal_action                 = "RESTART"
+    most_disruptive_allowed_action = "REPLACE"
+    max_surge = {
+      fixed = 0
+    }
+    max_unavailable = {
+      fixed = 1
+    }
+    replacement_method             = "RECREATE"
   }
 }
 
+# SA service agent for IAP
+# Once created, this resource cannot be updated or destroyed. These actions are a no-op.
+resource "google_project_service_identity" "iap_sa" {
+  provider = google-beta
+  project  = data.google_project.project.project_id
+  service  = "iap.googleapis.com"
+}
+
+# IAP owned OAuth2 client
+resource "google_iap_client" "iap_client" {
+  display_name = var.iap.oauth2_client_name
+  brand        = "projects/${data.google_project.project.number}/brands/1058729452937"
+}
+
+# IAM policy for IAP
+resource "google_iap_web_iam_member" "iap_iam" {
+  project = data.google_project.project.project_id
+  role    = "roles/iap.httpsResourceAccessor"
+  member  = "user:${var.iap.email}"
+}
+
+
+# Create Global Load blancer and associted networking assets
 module "glb" {
   source     = "../../../../../../modules/net_lb_app_ext"
-  name       = "tc-tekstack-kps-https-lb"
+  name       = "tc-tekstack-kps-${var.environment}-atlantis-lb"
   project_id = var.project_id
   use_classic_version = false
   address = data.terraform_remote_state.vpc.outputs.atlantis_ip.id
@@ -170,16 +360,42 @@ module "glb" {
     default = {
       description = "Atlantis VM backend service."
       backends = [
-        { backend = module.mig.group_manager.instance_group }
+        {
+          backend         = module.mig.group_manager.instance_group
+          balancing_mode  =  "UTILIZATION"
+          max_utilization = 0.8
+        }
       ]
       enable_cdn                      = false
-      connection_draining_timeout_sec = 0
+      connection_draining_timeout_sec = 5
       protocol                        = "HTTP"
       port_name                       = var.instance_group_port_name
       log_sample_rate                 = 1
       session_affinity                = "NONE"
       timeout_sec                     = 180
       security_policy                 = try(google_compute_security_policy.atlantis_policy[0].name, null)
+    }
+    iap = {
+      description = "Atlantis VM IAP backend service."
+      backends = [
+        {
+          backend         = module.mig.group_manager.instance_group
+          balancing_mode  =  "UTILIZATION"
+          max_utilization = 0.8
+        }
+      ]
+      iap_config = try({
+        oauth2_client_id     = google_iap_client.iap_client.client_id,
+        oauth2_client_secret = google_iap_client.iap_client.secret
+      }, null)
+      enable_cdn                      = false
+      connection_draining_timeout_sec = 5
+      protocol                        = "HTTP"
+      port_name                       = var.instance_group_port_name
+      log_sample_rate                 = 1
+      session_affinity                = "NONE"
+      timeout_sec                     = 180
+      security_policy                 = try(google_compute_security_policy.atlantis_policy_iap[0].name, null)
     }
   }
   health_check_configs = {
@@ -190,9 +406,9 @@ module "glb" {
       unhealthy_threshold = var.glb_hc_unhealthy_threshold
       healthy_threshold   = var.glb_hc_healthy_threshold
       http = {
-        port_specification = "USE_NAMED_PORT"
-        port_name          = var.instance_group_port_name
-        proxy_header       = "NONE"
+        port         = var.atlantis_port
+        request_path = "/healthz"
+        proxy_header = "NONE"
       }
     }
   }
@@ -206,16 +422,21 @@ module "glb" {
     }
   }
   urlmap_config = {
-    default_service = "default"
+    default_url_redirect = {
+      host          = data.terraform_remote_state.vpc.outputs.atlantis_domain
+      https         = true
+      response_code = "MOVED_PERMANENTLY_DEFAULT"
+      strip_query   = false
+    }
     host_rules = [{
       hosts        = [data.terraform_remote_state.vpc.outputs.atlantis_domain]
-      path_matcher = "pathmap"
+      path_matcher = "public"
     }]
     path_matchers = {
-      pathmap = {
-        default_service = "default"
+      public = {
+        default_service = "iap"
         path_rules = [{
-          paths   = ["/*"]
+          paths   = ["/events"]
           service = "default"
         }]
       }

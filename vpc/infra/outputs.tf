@@ -22,7 +22,7 @@ output "firewall_default_rules" {
 
 output "atlantis_domain" {
   description = "Atlantis domain."
-  value       = var.atlantis_domain
+  value       = "${var.atlantis_domain}.${trim(module.dns.domain,".")}"
 }
 
 output "atlantis_ip" {

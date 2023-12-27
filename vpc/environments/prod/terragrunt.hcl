@@ -51,5 +51,5 @@ inputs = {
   egress_ip_name          = "tc-tekstack-kps-${local.environment}-nat-ip"
 
   atlantis_zone   = "tekstackapps"
-  atlantis_domain = "atlantis.kps.tekstackapps.com"
+  atlantis_domain = "atlantis.kps"
 }

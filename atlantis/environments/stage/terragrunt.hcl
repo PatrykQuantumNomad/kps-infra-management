@@ -29,14 +29,18 @@ locals {
 
   group_devops     = local.environment_vars.locals.group_devops
 
-  # Get the path of the startup script
-  startup_script_path = "${get_terragrunt_dir()}/../../scripts/startup.sh"
-
   # Get the path to instance script
   instance_script_path = "${get_terragrunt_dir()}/../../scripts/get_instance_details.sh"
 
   # This will get the directory name 'stage'
   environment = basename(path_relative_to_include())
+
+  # Get Atlantis config file
+  atlantis_config_path = find_in_parent_folders("server_atlantis.yaml")
+
+  # Get BitBucket IPs file
+  bitbucket_ip_ranges_file_ip4 = find_in_parent_folders("bitbucket_ips_ip4.txt")
+  bitbucket_ip_ranges_file_ip6 = find_in_parent_folders("bitbucket_ips_ip6.txt")
 }
 
 # Inputs for modules
@@ -60,12 +64,27 @@ inputs = {
       "roles/iam.serviceAccountUser",
       "roles/iam.serviceAccountAdmin",
       "roles/resourcemanager.projectIamAdmin",
-      "roles/storage.admin"
+      "roles/storage.admin",
+      "roles/secretmanager.secretAccessor",
+      "roles/logging.logWriter",
+      "roles/monitoring.metricWriter",
+      "roles/artifactregistry.reader"
     ]
 
-  startup_script_path  = local.startup_script_path
   instance_script_path = local.instance_script_path
   working_path         = get_working_dir()
+
+  atlantis_image           = "northamerica-northeast2-docker.pkg.dev/tcinc-dev/tc-tekstack-kps-na-ne2-docker-images/atlantis-vm:c6a0505"
+  atlantis_repo_allow_list = [
+    "bitbucket.org/tcinc/kps-cluster-deployment",
+    "bitbucket.org/tcinc/kps-basic-package",
+    "bitbucket.org/tcinc/kps-infra-management"
+  ]
+  atlantis_port            = 5000
+  atlantis_data_dir        = "/home/atlantis"
+  atlantis_config_path     = local.atlantis_config_path
+  bitbucket_ip_ranges_ip4  =  split("\n", trimspace(file(local.bitbucket_ip_ranges_file_ip4)))
+  bitbucket_ip_ranges_ip6  =  split("\n", trimspace(file(local.bitbucket_ip_ranges_file_ip6)))
 
   boot_disk_name = "tc-tekstack-kps-${local.environment}-atlantis-boot-disk"
   boot_disk_size = 20
@@ -76,16 +95,27 @@ inputs = {
   data_disk_backup_policy_time = "01:00"
   data_disk_backup_policy_retention_max_days = 2
 
+  google_monitoring_enabled      = true
+  google_logging_use_fluentbit   = true
+  block_project_ssh_keys_enabled = false
+  enable_oslogin                 = true
+
   template_machine_type    = "e2-small"
-  instance_template_image  = "debian-12"
   template_name            = "tc-tekstack-kps-${local.environment}-atlantis"
   instance_group_name      = "tc-tekstack-kps-${local.environment}-atlantis-mig"
-  instance_group_port_name = "http"
+  instance_group_port_name = "atlantis"
 
   glb_hc_interval             = 30
   glb_hc_timeout              = 10
   glb_hc_unhealthy_threshold  = 10
   glb_hc_healthy_threshold    = 1
 
-  glb_security_policy_name    = "tc-tekstack-kps-${local.environment}-security-policy"
+  glb_security_policy_name     = "tc-tekstack-kps-${local.environment}-security-policy"
+  glb_security_policy_name_iap = "tc-tekstack-kps-${local.environment}-iap-security-policy"
+
+  iap = {
+    app_title          = "Atlantis CI/C Application"
+    oauth2_client_name = "Atlantis Ops Client"
+    email              = "patryk@translucentcomputing.com"
+  }
 }

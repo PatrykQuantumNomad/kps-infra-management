@@ -22,7 +22,7 @@ locals {
   bucket_name="tc-tekstack-kps-terraform-state-bucket"
 
   # Terraform Version
-  terraform_version = "1.6.3"
+  terraform_version = "1.6.6"
 
   # Provider Version
   provider_google_version = "5.8.0"

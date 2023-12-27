@@ -29,17 +29,6 @@ The `atlantis_vm_details` output is structured as a JSON object with the followi
 
 The main Terragrunt configuration file is designed to provide a global setup for all environments in the project. It manages state storage, provider configuration, and versioning, ensuring a consistent and standardized approach across different deployment stages.
 
-### Version Requirement
-
-This project requires Terragrunt version `0.53.4` or later. The configuration utilizes the `get_working_dir()` function, which was introduced in Terragrunt version `0.53.4`. This function is used to determine the working directory of the Terragrunt configuration file, which is essential for various path-related operations in the project.
-
-Install new version with:
-
-```bash
-cd scripts
-./install_terragrunt.sh 0.53.4 [ARCH]
-```
-
 ### Local Values
 
 - **Environment Variables**: Loads environment-specific settings from `env.hcl` located in parent folders. This design allows for a hierarchical configuration structure where environment-level settings can be centrally managed.

@@ -90,11 +90,6 @@ variable "data_disk_backup_policy_retention_max_days" {
   description = "Maximum age of the snapshot that is allowed to be kept."
 }
 
-variable "startup_script_path" {
-  description = "Path to the startup script"
-  type        = string
-}
-
 variable "instance_script_path" {
   description = "Path to the instance details script. The script is used to retrieve info about the instance."
   type        = string
@@ -145,6 +140,11 @@ variable "glb_security_policy_name" {
   description = "Field that carries the Cloud armor policy name"
 }
 
+variable "glb_security_policy_name_iap" {
+  type        = string
+  description = "Field that carries the Cloud armor IAP policy name"
+}
+
 variable "instance_group_port_name" {
   type        = string
   description = "Field that carries the instance group port name"
@@ -155,12 +155,82 @@ variable "instance_group_name" {
   description = "Field that carries the instance group name"
 }
 
-variable "instance_template_image" {
-  type        = string
-  description = "Field that carries the operational system image"
-}
-
 variable "impersonate_account" {
   type        = string
   description = "The service account that TF used for Google provider."
+}
+
+variable "enable_oslogin" {
+  type        = bool
+  description = "Enables OS Login service on the VM"
+  default     = false
+}
+
+variable "google_monitoring_enabled" {
+  type        = bool
+  description = "Enable Google Cloud Monitoring"
+  default     = true
+}
+
+variable "google_logging_enabled" {
+  type        = bool
+  description = "Enable Google Cloud Logging"
+  default     = true
+}
+
+variable "google_logging_use_fluentbit" {
+  type        = bool
+  description = "Enable Google Cloud Logging using Fluent Bit"
+  default     = false
+}
+
+variable "block_project_ssh_keys_enabled" {
+  type        = bool
+  description = "Blocks the use of project-wide publich SSH keys"
+  default     = false
+}
+
+variable "iap" {
+  type = object({
+    app_title          = optional(string, "Atlantis Application")
+    oauth2_client_name = optional(string, "Ops Client")
+    email              = optional(string)
+  })
+  description = "Identity-Aware Proxy for Atlantis in the LB."
+  default = {}
+}
+
+variable "atlantis_image" {
+  type        = string
+  description = "Atlantis image to use."
+}
+
+variable "atlantis_repo_allow_list" {
+  type        = list(string)
+  description = "Atlantis requires you to specify an allowlist of repositories it will accept webhooks from."
+}
+
+variable "atlantis_port" {
+  type        = number
+  description = "Atlantis server port to bind to."
+}
+
+variable "atlantis_data_dir" {
+  type        = string
+  description = "Atlantis data directory."
+}
+
+variable "atlantis_config_path" {
+  type        = string
+  description = "Path to atlantis repo config file."
+}
+
+variable "bitbucket_ip_ranges_ip4" {
+  type        = list(string)
+  description = "List of IP4 range for BitBucket to used as a whitelist."
+}
+
+variable "bitbucket_ip_ranges_ip6" {
+  type        = list(string)
+  description = "List of IP6 range for BitBucket to used as a whitelist."
 }

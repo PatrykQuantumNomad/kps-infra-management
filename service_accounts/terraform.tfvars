@@ -15,19 +15,7 @@ group_key = "devops-crew@translucentcomputing.com"
 # Group memebers, not managers
 group_members_roles = [
     {
-        "member": "asantos@translucentcomputing.com",
-        "roles": ["roles/iam.serviceAccountUser","roles/cloudaicompanion.user", "roles/serviceusage.serviceUsageViewer"]
-    },
-    {
         "member": "matthew@translucentcomputing.com",
-        "roles": ["roles/iam.serviceAccountUser","roles/cloudaicompanion.user", "roles/serviceusage.serviceUsageViewer"]
-    },
-    {
-        "member": "rpacheco@translucentcomputing.com",
-        "roles": ["roles/iam.serviceAccountUser","roles/cloudaicompanion.user", "roles/serviceusage.serviceUsageViewer"]
-    },
-    {
-        "member": "dmoreira@translucentcomputing.com"
         "roles": ["roles/iam.serviceAccountUser","roles/cloudaicompanion.user", "roles/serviceusage.serviceUsageViewer"]
     }
 ]
