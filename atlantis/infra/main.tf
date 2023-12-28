@@ -33,14 +33,16 @@ locals {
 
   # Atlantis container ENV vars
   env_vars = {
-    ATLANTIS_DATA_DIR         = var.atlantis_data_dir
-    ATLANTIS_PORT             = var.atlantis_port
-    ATLANTIS_REPO_ALLOWLIST   = join(",", var.atlantis_repo_allow_list)
-    ATLANTIS_ATLANTIS_URL     = "https://${data.terraform_remote_state.vpc.outputs.atlantis_domain}"
-    SERVICE_ACCOUNT_JSON      = base64decode(module.compute_sa.key.private_key)
-    ATLANTIS_UID              = local.atlantis_uid
-    ATLANTIS_GID              = local.atlantis_uid
-    ATLANTIS_REPO_CONFIG_JSON = jsonencode(yamldecode(file(var.atlantis_config_path)))
+    ATLANTIS_DATA_DIR           = var.atlantis_data_dir
+    ATLANTIS_PORT               = var.atlantis_port
+    ATLANTIS_REPO_ALLOWLIST     = join(",", var.atlantis_repo_allow_list)
+    ATLANTIS_ATLANTIS_URL       = "https://${data.terraform_remote_state.vpc.outputs.atlantis_domain}"
+    SERVICE_ACCOUNT_JSON        = base64decode(module.compute_sa.key.private_key)
+    ATLANTIS_UID                = local.atlantis_uid
+    ATLANTIS_GID                = local.atlantis_uid
+    ATLANTIS_REPO_CONFIG_JSON   = jsonencode(yamldecode(file(var.atlantis_config_path)))
+    ATLANTIS_DEFAULT_TF_VERSION = var.atlantis_default_tf_version
+    ATLANTIS_LOG_LEVEL          = "debug"
   }
 
   # Chunk the IP list since there is a limit of 5 sub expression in security policy expression.

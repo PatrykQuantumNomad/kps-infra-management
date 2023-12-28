@@ -12,6 +12,8 @@ repos:
   custom_policy_check: false
   repo_locking: true
   pre_workflow_hooks:
+      - run: |
+         . /home/atlantis/env_var.sh
       - run: rm -rf /tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM
       - run: mkdir -p /tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM
   post_workflow_hooks:
@@ -26,7 +28,12 @@ repos:
                                     --bitbucket-token $BITBUCKET_TOKEN \
                                     --behavior new
     - run: rm -rf /tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM
-
+webhooks:
+- event: apply
+  workspace-regex: .*
+  branch-regex: .*
+  kind: slack
+  channel: kubert-atlantis
 workflows:
   kube-deploy:
     plan:
@@ -38,15 +45,11 @@ workflows:
           name: TERRAGRUNT_TFPATH
           command: 'echo "terraform${ATLANTIS_TERRAFORM_VERSION}"'
       - env:
-          # Reduce Terraform suggestion output
           name: TF_IN_AUTOMATION
           value: 'true'
       - run:
-          # Allow for targetted plans/applies as not supported for Terraform wrappers by default
           command: terragrunt plan -input=false $(printf '%s' $COMMENT_ARGS | sed 's/,/ /g' | tr -d '\\') -no-color -out $PLANFILE
           output: hide
-      - run: |
-          terragrunt show $PLANFILE
       - run: |
             if [ ! -d "/tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM" ]; then
               mkdir -p /tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM
@@ -63,7 +66,6 @@ workflows:
           name: TERRAGRUNT_TFPATH
           command: 'echo "terraform${ATLANTIS_TERRAFORM_VERSION}"'
       - env:
-          # Reduce Terraform suggestion output
           name: TF_IN_AUTOMATION
           value: 'true'
       - run: terragrunt apply -input=false $PLANFILE
@@ -75,12 +77,10 @@ workflows:
       - env:
           name: TF_VAR_author
           command: 'git show -s --format="%ae" $HEAD_COMMIT'
-      # Allow for imports as not supported for Terraform wrappers by default
       - run: terragrunt import -input=false $(printf '%s' $COMMENT_ARGS | sed 's/,/ /' | tr -d '\\')
     state_rm:
       steps:
       - env:
           name: TERRAGRUNT_TFPATH
           command: 'echo "terraform${DEFAULT_TERRAFORM_VERSION}"'
-      # Allow for state removals as not supported for Terraform wrappers by default
       - run: terragrunt state rm $(printf '%s' $COMMENT_ARGS | sed 's/,/ /' | tr -d '\\')
