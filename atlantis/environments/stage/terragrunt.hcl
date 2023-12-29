@@ -77,7 +77,7 @@ inputs = {
   instance_script_path = local.instance_script_path
   working_path         = get_working_dir()
 
-  atlantis_image           = "northamerica-northeast2-docker.pkg.dev/tcinc-dev/tc-tekstack-kps-na-ne2-docker-images/atlantis-vm:6be5a77"
+  atlantis_image           = "northamerica-northeast2-docker.pkg.dev/tcinc-dev/tc-tekstack-kps-na-ne2-docker-images/atlantis-vm:3f781a4"
   atlantis_repo_allow_list = [
     "bitbucket.org/tcinc/kps-cluster-deployment",
     "bitbucket.org/tcinc/kps-basic-package",
@@ -88,7 +88,6 @@ inputs = {
   atlantis_config_path     = local.atlantis_config_path
   bitbucket_ip_ranges_ip4  =  split("\n", trimspace(file(local.bitbucket_ip_ranges_file_ip4)))
   bitbucket_ip_ranges_ip6  =  split("\n", trimspace(file(local.bitbucket_ip_ranges_file_ip6)))
-  atlantis_default_tf_version = "1.6.3"
 
   boot_disk_name = "tc-tekstack-kps-${local.environment}-atlantis-boot-disk"
   boot_disk_size = 20

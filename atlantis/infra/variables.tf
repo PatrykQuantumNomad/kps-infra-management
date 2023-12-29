@@ -234,8 +234,3 @@ variable "bitbucket_ip_ranges_ip6" {
   type        = list(string)
   description = "List of IP6 range for BitBucket to used as a whitelist."
 }
-
-variable "atlantis_default_tf_version" {
-  description = "Default Terraform version to use with Atlantis."
-  type        = string
-}

@@ -41,7 +41,6 @@ locals {
     ATLANTIS_UID                = local.atlantis_uid
     ATLANTIS_GID                = local.atlantis_uid
     ATLANTIS_REPO_CONFIG_JSON   = jsonencode(yamldecode(file(var.atlantis_config_path)))
-    ATLANTIS_DEFAULT_TF_VERSION = var.atlantis_default_tf_version
     ATLANTIS_LOG_LEVEL          = "info"
   }
 
