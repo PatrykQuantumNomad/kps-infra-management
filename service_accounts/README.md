@@ -8,7 +8,6 @@ and service accounts access.
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| atlantis\_service\_account | Service account used by Atlantis to execute Terraform. | `string` | n/a | yes |
 | group\_key | The email for the DevOps group. | `string` | n/a | yes |
 | group\_managers | List of group managers. | `list(string)` | n/a | yes |
 | group\_members\_roles | List of group members with their roles | <pre>list(object({<br>    member = string<br>    roles  = list(string)<br>  }))</pre> | n/a | yes |

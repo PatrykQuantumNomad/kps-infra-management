@@ -61,8 +61,7 @@ resource "google_service_account_iam_binding" "impersonate_privileged" {
   service_account_id = "projects/${var.project_id}/serviceAccounts/${each.value["account_id"]}@${var.project_id}.iam.gserviceaccount.com"
   role               = "roles/iam.serviceAccountTokenCreator"
   members            = [
-    "group:${var.group_key}",
-    "serviceAccount:${var.atlantis_service_account}"
+    "group:${var.group_key}"
   ]
   depends_on         = [google_service_account.sa_list]
 }

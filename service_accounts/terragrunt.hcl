@@ -55,3 +55,21 @@ terraform {
 }
 EOF
 }
+
+inputs = {
+  project_id = local.project_id
+
+  # Google Cloud group
+  group_key = "devops-crew@translucentcomputing.com"
+
+  # Group memebers, not managers
+  group_members_roles = [
+      {
+          "member": "matthew@translucentcomputing.com",
+          "roles": ["roles/iam.serviceAccountUser","roles/cloudaicompanion.user", "roles/serviceusage.serviceUsageViewer"]
+      }
+  ]
+
+  # Group managers
+  group_managers = []
+}

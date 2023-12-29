@@ -27,8 +27,3 @@ variable "group_members_roles" {
     roles  = list(string)
   }))
 }
-
-variable "atlantis_service_account" {
-  type        = string
-  description = "Service account used by Atlantis to execute Terraform."
-}

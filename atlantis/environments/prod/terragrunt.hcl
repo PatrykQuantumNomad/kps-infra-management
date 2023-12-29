@@ -60,21 +60,24 @@ inputs = {
 
   compute_instance_service_account = "tc-tekstack-kps-${local.environment}-atlts-sa"
   service_account_roles = [
+      "roles/storage.admin",
       "roles/compute.admin",
+      "roles/compute.serviceAgent",
       "roles/iam.serviceAccountUser",
       "roles/iam.serviceAccountAdmin",
+      "roles/iam.serviceAccountTokenCreator",
+      "roles/iam.serviceAccountDeleter",
       "roles/resourcemanager.projectIamAdmin",
-      "roles/storage.admin",
       "roles/secretmanager.secretAccessor",
       "roles/logging.logWriter",
       "roles/monitoring.metricWriter",
-      "roles/artifactregistry.reader"
+      "roles/artifactregistry.reader",
     ]
 
   instance_script_path = local.instance_script_path
   working_path         = get_working_dir()
 
-  atlantis_image           = "northamerica-northeast2-docker.pkg.dev/tcinc-dev/tc-tekstack-kps-na-ne2-docker-images/atlantis-vm:342a728"
+  atlantis_image           = "northamerica-northeast2-docker.pkg.dev/tcinc-dev/tc-tekstack-kps-na-ne2-docker-images/atlantis-vm:6be5a77"
   atlantis_repo_allow_list = [
     "bitbucket.org/tcinc/kps-cluster-deployment",
     "bitbucket.org/tcinc/kps-basic-package",
