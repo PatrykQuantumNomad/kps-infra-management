@@ -7,7 +7,7 @@
 module "vpc" {
   source     = "../../../../../../modules/net_vpc"
   project_id              = var.project_id
-  name                    = "tc-tekstack-kps-${var.environment}-vpc"
+  name                    = var.vpc_name
   mtu                     = 1460
   auto_create_subnetworks = false
   routing_mode            = "REGIONAL"

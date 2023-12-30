@@ -71,3 +71,8 @@ variable "environment" {
   description = "The deployment environment."
   type        = string
 }
+
+variable "vpc_name" {
+  description = "VPC name"
+  type        = string
+}

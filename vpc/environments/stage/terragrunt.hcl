@@ -44,6 +44,8 @@ inputs = {
   short_region_secondary  = local.short_region_secondary
   group                   = local.group_devops
 
+  vpc_name                = "tc-tekstack-kps-${local.environment}-vpc"
+
   region_range            = "10.150.0.0/27" # 10.150.0.0 - 10.150.0.31
   region_secondary_range  = "10.151.0.0/27" # 10.151.0.0 - 10.151.0.31
 
@@ -52,5 +54,4 @@ inputs = {
 
   atlantis_zone   = "tekstackapps"
   atlantis_domain = "atlantis-${local.environment}.kps"
-
 }

@@ -44,6 +44,8 @@ inputs = {
   short_region_secondary  = local.short_region_secondary
   group                   = local.group_devops
 
+  vpc_name                = "tc-tekstack-kps-${local.environment}-vpc"
+
   region_range            = "10.150.0.0/24" # 10.150.0.0 - 10.150.0.255
   region_secondary_range  = "10.151.0.0/24" # 10.151.0.0 - 10.151.0.255
 
