@@ -29,3 +29,8 @@ output "atlantis_ip" {
   description = "Atlantis IP."
   value       = module.addresses.global_addresses["${var.ingress_ip_name}"]
 }
+
+output "subnet_secondary_ranges" {
+  description = "Secondary IP ranges for Subnets"
+  value        = module.vpc.subnet_secondary_ranges
+}

@@ -14,7 +14,6 @@ variable "region" {
   type        = string
 }
 
-
 variable "region_secondary" {
   description = "The secondary region for a subnet."
   type        = string
@@ -27,23 +26,6 @@ variable "short_region" {
 
 variable "short_region_secondary" {
   description = "The short name version of the secondary region."
-  type        = string
-}
-
-
-variable "group" {
-  description = "User group that has access to workstation cluster and config."
-  type        = string
-}
-
-
-variable "region_range" {
-  description = "CDIR range for the primary region subnet"
-  type        = string
-}
-
-variable "region_secondary_range" {
-  description = "CDIR range for the secondary region subnet"
   type        = string
 }
 
@@ -75,4 +57,51 @@ variable "environment" {
 variable "vpc_name" {
   description = "VPC name"
   type        = string
+}
+
+variable "subnets" {
+  description = "Subnet configuration."
+  type = list(object({
+    name                  = string
+    ip_cidr_range         = string
+    region                = string
+    description           = optional(string)
+    enable_private_access = optional(bool, true)
+    flow_logs_config = optional(object({
+      aggregation_interval = optional(string)
+      filter_expression    = optional(string)
+      flow_sampling        = optional(number)
+      metadata             = optional(string)
+      # only if metadata == "CUSTOM_METADATA"
+      metadata_fields = optional(list(string))
+    }))
+    ipv6 = optional(object({
+      access_type = optional(string, "INTERNAL")
+      # this field is marked for internal use in the API documentation
+      # enable_private_access = optional(string)
+    }))
+    secondary_ip_ranges = optional(map(string))
+
+    iam = optional(map(list(string)), {})
+    iam_bindings = optional(map(object({
+      role    = string
+      members = list(string)
+      condition = optional(object({
+        expression  = string
+        title       = string
+        description = optional(string)
+      }))
+    })), {})
+    iam_bindings_additive = optional(map(object({
+      member = string
+      role   = string
+      condition = optional(object({
+        expression  = string
+        title       = string
+        description = optional(string)
+      }))
+    })), {})
+  }))
+  default  = []
+  nullable = false
 }

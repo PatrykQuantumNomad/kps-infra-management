@@ -42,16 +42,50 @@ inputs = {
   short_region            = local.short_region
   region_secondary        = local.region_secondary
   short_region_secondary  = local.short_region_secondary
-  group                   = local.group_devops
 
-  vpc_name                = "tc-tekstack-kps-${local.environment}-vpc"
-
-  region_range            = "10.150.0.0/24" # 10.150.0.0 - 10.150.0.255
-  region_secondary_range  = "10.151.0.0/24" # 10.151.0.0 - 10.151.0.255
-
+  # IPs
   ingress_ip_name         = "tc-tekstack-kps-${local.environment}-atlantis-ip"
   egress_ip_name          = "tc-tekstack-kps-${local.environment}-nat-ip"
 
+  # DNS
   atlantis_zone   = "tekstackapps"
   atlantis_domain = "atlantis.kps"
+
+  # VPC
+  vpc_name                = "tc-tekstack-kps-${local.environment}-vpc"
+  subnets = [
+    {
+      name                  = "tc-tekstack-kps-${local.short_region}-${local.environment}-subnet"
+      ip_cidr_range         = "10.150.0.0/24" # 10.150.0.0 - 10.150.0.255
+      region                = local.region
+      description           = "Primary subnet used in the VPC, to deploy most resources."
+      flow_logs_config = {
+        flow_sampling        = 1
+        aggregation_interval = "INTERVAL_5_MIN"
+        metadata             = "INCLUDE_ALL_METADATA"
+      }
+      secondary_ip_ranges = {
+        "gke-pods" = "10.12.0.0/21" # CDIR for maxium 2,048 addresses
+        "gke-services" = "10.14.0.0/22" # 1024 servies
+      }
+      iam_bindings = {
+        "subnet-1-iam" = {
+          members = ["group:${local.group_devops}"]
+          role    = "roles/compute.networkUser"
+        }
+      }
+    },
+    {
+      name                  = "tc-tekstack-kps-${local.short_region_secondary}-${local.environment}-subnet"
+      ip_cidr_range         = "10.151.0.0/24" # 10.151.0.0 - 10.151.0.255
+      region                = local.region
+      description           = "Secondary subnet used in the VPC, to deploy most resources."
+      flow_logs_config = {
+        flow_sampling        = 1
+        aggregation_interval = "INTERVAL_5_MIN"
+        metadata             = "INCLUDE_ALL_METADATA"
+      }
+    },
+
+  ]
 }

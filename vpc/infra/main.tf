@@ -11,37 +11,7 @@ module "vpc" {
   mtu                     = 1460
   auto_create_subnetworks = false
   routing_mode            = "REGIONAL"
-
-  subnets = [
-    {
-      ip_cidr_range         = var.region_range
-      name                  = "tc-tekstack-kps-${var.short_region}-${var.environment}-subnet"
-      region                = var.region
-      enable_private_access = true
-      iam_bindings = {
-        subnet-1-iam = {
-          members = ["group:${var.group}"]
-          role    = "roles/compute.networkUser"
-        }
-      }
-      flow_logs_config = {
-        flow_sampling        = 1
-        aggregation_interval = "INTERVAL_5_MIN"
-        metadata             = "INCLUDE_ALL_METADATA"
-      }
-    },
-    {
-      ip_cidr_range         = var.region_secondary_range
-      name                  = "tc-tekstack-kps-${var.short_region_secondary}-${var.environment}-subnet"
-      region                = var.region_secondary
-      enable_private_access = true
-      flow_logs_config = {
-        flow_sampling        = 1
-        aggregation_interval = "INTERVAL_5_MIN"
-        metadata             = "INCLUDE_ALL_METADATA"
-      }
-    }
-  ]
+  subnets                 = var.subnets
 }
 
 # Create default firewall rules
