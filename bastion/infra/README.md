@@ -3,9 +3,11 @@
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| data\_vpc\_bucket | The GCS bucket where the VPC configuration is stored. | `string` | n/a | yes |
+| data\_vpc\_bucket\_prefix | The GCS bucket prefix where the VPC configuration is stored. | `string` | n/a | yes |
+| environment | The deployment environment. | `string` | n/a | yes |
 | google\_logging\_enabled | Enable Google Cloud Logging | `bool` | `true` | no |
 | google\_monitoring\_enabled | Enable Google Cloud Monitoring | `bool` | `true` | no |
-| group | User group that has access to workstation cluster and config. | `string` | n/a | yes |
 | instance\_type | Instance type. | `string` | n/a | yes |
 | members | List of IAM resources to allow access to the bastion host | `list(string)` | n/a | yes |
 | project\_id | Google Cloud project ID to use. | `string` | n/a | yes |
