@@ -23,6 +23,16 @@ output "id" {
   value       = try(google_compute_instance.default.0.id, null)
 }
 
+output "name" {
+  description = "Instance name."
+  value       = try(google_compute_instance.default.0.name, null)
+}
+
+output "zone" {
+  description = "Instance zone."
+  value       = try(google_compute_instance.default.0.zone, null)
+}
+
 output "instance" {
   description = "Instance resource."
   sensitive   = true

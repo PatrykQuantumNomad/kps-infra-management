@@ -1,0 +1,27 @@
+<!-- BEGINNING OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| google\_logging\_enabled | Enable Google Cloud Logging | `bool` | `true` | no |
+| google\_monitoring\_enabled | Enable Google Cloud Monitoring | `bool` | `true` | no |
+| group | User group that has access to workstation cluster and config. | `string` | n/a | yes |
+| instance\_type | Instance type. | `string` | n/a | yes |
+| members | List of IAM resources to allow access to the bastion host | `list(string)` | n/a | yes |
+| project\_id | Google Cloud project ID to use. | `string` | n/a | yes |
+| region | The region where to deploy Atlantis Compute VM | `string` | n/a | yes |
+| service\_account\_name | Account ID for the service account | `string` | n/a | yes |
+| service\_account\_roles | List of IAM roles to assign to the service account. | `list(string)` | n/a | yes |
+| short\_region | The short name version of the region where to deploy Atlantis Compute VM | `string` | n/a | yes |
+| zone | Compute zone. | `string` | n/a | yes |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| bastion\_kubectl\_command | kubectl command using the local proxy once the bastion\_ssh command is running |
+| bastion\_name | Name of the bastion host |
+| bastion\_ssh\_command | gcloud command to ssh and port forward to the bastion host command |
+| bastion\_zone | Location of bastion host |
+
+<!-- END OF PRE-COMMIT-TERRAFORM DOCS HOOK -->

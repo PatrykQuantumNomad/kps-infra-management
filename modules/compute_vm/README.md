@@ -718,7 +718,7 @@ module "sole-tenancy" {
 |------|-------------|------|---------|:--------:|
 | attached\_disk\_defaults | Defaults for attached disks options. | <pre>object({<br>    auto_delete  = optional(bool, false)<br>    mode         = string<br>    replica_zone = string<br>    type         = string<br>  })</pre> | <pre>{<br>  "auto_delete": true,<br>  "mode": "READ_WRITE",<br>  "replica_zone": null,<br>  "type": "pd-balanced"<br>}</pre> | no |
 | attached\_disks | Additional disks, if options is null defaults will be used in its place. Source type is one of 'image' (zonal disks in vms and template), 'snapshot' (vm), 'existing', and null. | <pre>list(object({<br>    name        = string<br>    device_name = optional(string)<br>    # TODO: size can be null when source_type is attach<br>    size              = string<br>    snapshot_schedule = optional(string)<br>    source            = optional(string)<br>    source_type       = optional(string)<br>    options = optional(<br>      object({<br>        auto_delete  = optional(bool, false)<br>        mode         = optional(string, "READ_WRITE")<br>        replica_zone = optional(string)<br>        type         = optional(string, "pd-balanced")<br>      }),<br>      {<br>        auto_delete  = true<br>        boot         = false<br>        mode         = "READ_WRITE"<br>        replica_zone = null<br>        type         = "pd-balanced"<br>      }<br>    )<br>  }))</pre> | `[]` | no |
-| boot\_disk | Boot disk properties. | <pre>object({<br>    auto_delete       = optional(bool, true)<br>    device_name       = optional(string)<br>    snapshot_schedule = optional(string)<br>    source            = optional(string)<br>    initialize_params = optional(object({<br>      image = optional(string, "projects/debian-cloud/global/images/family/debian-11")<br>      size  = optional(number, 10)<br>      type  = optional(string, "pd-balanced")<br>    }))<br>    use_independent_disk = optional(bool, false)<br>  })</pre> | <pre>{<br>  "initialize_params": {}<br>}</pre> | no |
+| boot\_disk | Boot disk properties. | <pre>object({<br>    auto_delete       = optional(bool, true)<br>    device_name       = optional(string)<br>    snapshot_schedule = optional(string)<br>    source            = optional(string)<br>    initialize_params = optional(object({<br>      image = optional(string, "projects/debian-cloud/global/images/family/debian-12")<br>      size  = optional(number, 10)<br>      type  = optional(string, "pd-balanced")<br>    }))<br>    use_independent_disk = optional(bool, false)<br>  })</pre> | <pre>{<br>  "initialize_params": {}<br>}</pre> | no |
 | can\_ip\_forward | Enable IP forwarding. | `bool` | `false` | no |
 | confidential\_compute | Enable Confidential Compute for these instances. | `bool` | `false` | no |
 | create\_template | Create instance template instead of instances. | `bool` | `false` | no |
@@ -756,11 +756,13 @@ module "sole-tenancy" {
 | instance | Instance resource. |
 | internal\_ip | Instance main interface internal IP address. |
 | internal\_ips | Instance interfaces internal IP addresses. |
+| name | Instance name. |
 | self\_link | Instance self links. |
 | service\_account | Service account resource. |
 | service\_account\_email | Service account email. |
 | service\_account\_iam\_email | Service account email. |
 | template | Template resource. |
 | template\_name | Template name. |
+| zone | Instance zone. |
 
 <!-- END OF PRE-COMMIT-TERRAFORM DOCS HOOK -->

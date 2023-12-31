@@ -100,6 +100,7 @@ inputs = {
 
   google_monitoring_enabled      = true
   google_logging_use_fluentbit   = true
+  google_logging_enabled         = true
   block_project_ssh_keys_enabled = false
   enable_oslogin                 = true
 

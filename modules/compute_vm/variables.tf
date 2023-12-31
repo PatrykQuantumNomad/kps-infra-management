@@ -79,7 +79,7 @@ variable "boot_disk" {
     snapshot_schedule = optional(string)
     source            = optional(string)
     initialize_params = optional(object({
-      image = optional(string, "projects/debian-cloud/global/images/family/debian-11")
+      image = optional(string, "projects/debian-cloud/global/images/family/debian-12")
       size  = optional(number, 10)
       type  = optional(string, "pd-balanced")
     }))

@@ -36,7 +36,7 @@ module "instance_template" {
   metadata = {
     user-data                    = data.cloudinit_config.config.rendered
     gce-container-declaration    = module.container.metadata_value
-    google-logging-enabled       = var.google_monitoring_enabled
+    google-logging-enabled       = var.google_logging_enabled
     google-logging-use-fluentbit = var.google_logging_use_fluentbit
     google-monitoring-enabled    = var.google_monitoring_enabled
     block-project-ssh-keys       = var.block_project_ssh_keys_enabled
