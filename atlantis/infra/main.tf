@@ -41,7 +41,7 @@ locals {
     ATLANTIS_UID                = local.atlantis_uid
     ATLANTIS_GID                = local.atlantis_uid
     ATLANTIS_REPO_CONFIG_JSON   = jsonencode(yamldecode(file(var.atlantis_config_path)))
-    ATLANTIS_LOG_LEVEL          = "info"
+    ATLANTIS_LOG_LEVEL          = "debug"
   }
 
   # Chunk the IP list since there is a limit of 5 sub expression in security policy expression.
