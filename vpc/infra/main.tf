@@ -27,10 +27,10 @@ module "addresses" {
   project_id = var.project_id
   global_addresses = {
     "${var.atlantis_ingress_ip_name}" = {}
-    "${var.gke_ingress_ip_name}" = {}
   }
   external_addresses = {
     "${var.egress_ip_name}" = { region = var.region }
+    "${var.gke_ingress_ip_name}" = { region = var.region }
   }
 }
 

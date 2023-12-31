@@ -37,5 +37,5 @@ output "subnet_secondary_ranges" {
 
 output "gke_ingress_ip" {
   description = "IP used by GKE ingress nginx controller."
-  value       = module.addresses.global_addresses["${var.gke_ingress_ip_name}"]
+  value       =  module.addresses.external_addresses["${var.gke_ingress_ip_name}"]
 }
