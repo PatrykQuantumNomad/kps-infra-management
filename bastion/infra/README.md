@@ -21,6 +21,7 @@
 
 | Name | Description |
 |------|-------------|
+| bastion\_id | IP of the Bastion host Compute VM |
 | bastion\_kubectl\_command | kubectl command using the local proxy once the bastion\_ssh command is running |
 | bastion\_name | Name of the bastion host |
 | bastion\_ssh\_command | gcloud command to ssh and port forward to the bastion host command |

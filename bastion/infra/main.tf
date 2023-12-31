@@ -4,6 +4,10 @@
  * Copyright 2023 Translucent Computing Inc.
  */
 
+locals {
+  bastion_internal_ip_name = "kps-bastion-ip-internal"
+}
+
 # Retrieve VPC from TF state
 data "terraform_remote_state" "vpc" {
   backend = "gcs"
@@ -29,6 +33,21 @@ module "sa" {
   }
 }
 
+# Create internal addresses
+module "bastion_address" {
+  source     = "../../../../../../modules/net_address"
+  project_id = var.project_id
+  internal_addresses = {
+    "${local.bastion_internal_ip_name}" =  {
+      description = "IP address reserved for KPS Bastion Host."
+      region      = var.region
+      subnetwork  = data.terraform_remote_state.vpc.outputs.vpc_subnet_ids["${var.region}/tc-tekstack-kps-${var.short_region}-${var.environment}-subnet"]
+      purpose     = "GCE_ENDPOINT"
+    }
+  }
+}
+
+
 # Creae bastion host Compute VM
 module "bastion" {
   source        = "../../../../../../modules/compute_vm"
@@ -47,7 +66,9 @@ module "bastion" {
     network    = data.terraform_remote_state.vpc.outputs.vpc_id
     subnetwork = data.terraform_remote_state.vpc.outputs.vpc_subnet_ids["${var.region}/tc-tekstack-kps-${var.short_region}-${var.environment}-subnet"]
     nat        = false
-    addresses  = null
+    addresses  = {
+      internal = module.bastion_address.internal_addresses["${local.bastion_internal_ip_name}"].address
+    }
   }]
 
   tags = tolist(data.terraform_remote_state.vpc.outputs.firewall_default_rules["ssh"][0]["target_tags"])
