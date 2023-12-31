@@ -44,8 +44,9 @@ inputs = {
   short_region_secondary  = local.short_region_secondary
 
   # IPs
-  ingress_ip_name         = "tc-tekstack-kps-${local.environment}-atlantis-ip"
-  egress_ip_name          = "tc-tekstack-kps-${local.environment}-nat-ip"
+  atlantis_ingress_ip_name = "tc-tekstack-kps-${local.environment}-atlantis-ip"
+  gke_ingress_ip_name      = "tc-tekstack-kps-${local.environment}-gke-ip"
+  egress_ip_name           = "tc-tekstack-kps-${local.environment}-nat-ip"
 
   # DNS
   atlantis_zone   = "tekstackapps"

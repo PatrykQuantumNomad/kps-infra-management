@@ -5,7 +5,6 @@
 |------|-------------|------|---------|:--------:|
 | atlantis\_config\_path | Path to atlantis repo config file. | `string` | n/a | yes |
 | atlantis\_data\_dir | Atlantis data directory. | `string` | n/a | yes |
-| atlantis\_default\_tf\_version | Default Terraform version to use with Atlantis. | `string` | n/a | yes |
 | atlantis\_image | Atlantis image to use. | `string` | n/a | yes |
 | atlantis\_port | Atlantis server port to bind to. | `number` | n/a | yes |
 | atlantis\_repo\_allow\_list | Atlantis requires you to specify an allowlist of repositories it will accept webhooks from. | `list(string)` | n/a | yes |

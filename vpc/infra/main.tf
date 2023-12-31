@@ -26,7 +26,8 @@ module "addresses" {
   source     = "../../../../../../modules/net_address"
   project_id = var.project_id
   global_addresses = {
-    "${var.ingress_ip_name}" = {}
+    "${var.atlantis_ingress_ip_name}" = {}
+    "${var.gke_ingress_ip_name}" = {}
   }
   external_addresses = {
     "${var.egress_ip_name}" = { region = var.region }
@@ -53,7 +54,7 @@ module "dns" {
   name       = var.atlantis_zone
   recordsets = {
     "A ${var.atlantis_domain}" = {
-      records = [module.addresses.global_addresses["${var.ingress_ip_name}"].address],
+      records = [module.addresses.global_addresses["${var.atlantis_ingress_ip_name}"].address],
       ttl = 300,
     }
   }

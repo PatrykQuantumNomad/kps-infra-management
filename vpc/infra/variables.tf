@@ -29,9 +29,14 @@ variable "short_region_secondary" {
   type        = string
 }
 
-variable "ingress_ip_name" {
+variable "atlantis_ingress_ip_name" {
   type        = string
-  description = "Field that carries the ingress IP reserved."
+  description = "Field that carries the Atlantis ingress IP reserved."
+}
+
+variable "gke_ingress_ip_name" {
+  type        = string
+  description = "Field that carries the GKE ingress IP reserved."
 }
 
 variable "egress_ip_name" {
