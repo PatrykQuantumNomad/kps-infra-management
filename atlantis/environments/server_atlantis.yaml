@@ -1,6 +1,6 @@
 repos:
 - id: /.*/
-  branch: /^atlantis\//
+  branch: /.*/
   plan_requirements: []
   apply_requirements: [mergeable]
   import_requirements: [mergeable]
