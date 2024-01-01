@@ -1,6 +1,6 @@
 repos:
 - id: /.*/
-  branch: /.*/
+  branch: /^atlantis\//
   plan_requirements: []
   apply_requirements: [mergeable]
   import_requirements: [mergeable]
@@ -43,6 +43,8 @@ workflows:
       - run: sed -i -e 's/"format_version":"1.2"/"format_version":"0.2"/g' $SHOWFILE && terrascan.sh
     apply:
       steps:
+      - run: |
+          . /home/atlantis/env_var.sh
       - env:
           name: TF_IN_AUTOMATION
           value: 'true'
