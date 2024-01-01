@@ -121,6 +121,13 @@ module "mig" {
     "${var.disk_name}" = false
   }
 
+  stateful_internal_ip = {
+    "main_nic" = {
+      interface_name = "nic0"
+      delete_rule    = "NEVER"
+    }
+  }
+
   update_policy = {
     type                           = "PROACTIVE"
     minimal_action                 = "RESTART"

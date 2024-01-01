@@ -217,6 +217,16 @@ variable "stateful_disks" {
   nullable    = false
 }
 
+variable "stateful_internal_ip" {
+  description = "When creating a MIG, to specify which IP addresses in network interfaces from the instance template should be stateful."
+  type = map(object({
+    interface_name = string
+    delete_rule    = string
+  }))
+  default     = {}
+  nullable    = false
+}
+
 variable "target_pools" {
   description = "Optional list of URLs for target pools to which new instances in the group are added."
   type        = list(string)

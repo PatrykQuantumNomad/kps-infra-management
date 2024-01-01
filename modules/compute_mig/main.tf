@@ -65,6 +65,14 @@ resource "google_compute_instance_group_manager" "default" {
     }
   }
 
+  dynamic "stateful_internal_ip" {
+    for_each = var.stateful_internal_ip
+    content {
+      interface_name = stateful_internal_ip.value.interface_name
+      delete_rule    = stateful_internal_ip.value.delete_rule
+    }
+  }
+
   dynamic "update_policy" {
     for_each = var.update_policy == null ? [] : [var.update_policy]
     iterator = p
