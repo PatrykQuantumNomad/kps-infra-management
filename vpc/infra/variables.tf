@@ -39,6 +39,11 @@ variable "gke_ingress_ip_name" {
   description = "Field that carries the GKE ingress IP reserved."
 }
 
+variable "gke_internal_ingress_ip_name" {
+  type        = string
+  description = "Field that carries the GKE internal ingress IP reserved."
+}
+
 variable "egress_ip_name" {
   type        = string
   description = "Field that carries the egress IP reserverd."
@@ -61,6 +66,11 @@ variable "environment" {
 
 variable "vpc_name" {
   description = "VPC name"
+  type        = string
+}
+
+variable "primary_subnet_name" {
+  description = "Name of the primary subnet to be used for most resource deployments."
   type        = string
 }
 

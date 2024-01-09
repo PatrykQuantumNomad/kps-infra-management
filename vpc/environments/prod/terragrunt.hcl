@@ -32,6 +32,8 @@ locals {
 
   # This will get the directory name 'prod'
   environment = basename(path_relative_to_include())
+
+  primary_subnet_name = "tc-tekstack-kps-${local.short_region}-${local.environment}-subnet"
 }
 
 # Inputs for modules
@@ -44,9 +46,10 @@ inputs = {
   short_region_secondary  = local.short_region_secondary
 
   # IPs
-  atlantis_ingress_ip_name = "tc-tekstack-kps-${local.environment}-atlantis-ip"
-  gke_ingress_ip_name      = "tc-tekstack-kps-${local.environment}-gke-ip"
-  egress_ip_name           = "tc-tekstack-kps-${local.environment}-nat-ip"
+  atlantis_ingress_ip_name     = "tc-tekstack-kps-${local.environment}-atlantis-ip"
+  gke_ingress_ip_name          = "tc-tekstack-kps-${local.environment}-gke-ip"
+  gke_internal_ingress_ip_name = "tc-tekstack-kps-${local.environment}-gke-internal-ip"
+  egress_ip_name               = "tc-tekstack-kps-${local.environment}-nat-ip"
 
   # DNS
   atlantis_zone   = "tekstackapps"
@@ -54,9 +57,10 @@ inputs = {
 
   # VPC
   vpc_name                = "tc-tekstack-kps-${local.environment}-vpc"
+  primary_subnet_name     = local.primary_subnet_name
   subnets = [
     {
-      name                  = "tc-tekstack-kps-${local.short_region}-${local.environment}-subnet"
+      name                  = local.primary_subnet_name
       ip_cidr_range         = "10.150.0.0/24" # 10.150.0.0 - 10.150.0.255
       region                = local.region
       description           = "Primary subnet used in the VPC, to deploy most resources."

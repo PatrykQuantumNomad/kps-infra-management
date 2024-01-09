@@ -32,6 +32,14 @@ module "addresses" {
     "${var.egress_ip_name}" = { region = var.region }
     "${var.gke_ingress_ip_name}" = { region = var.region }
   }
+  internal_addresses = {
+    "${var.gke_internal_ingress_ip_name}" =  {
+      description = "IP address reserved for GKE internal passthrough load balancer."
+      region      = var.region
+      subnetwork  = var.primary_subnet_name
+      purpose     = "SHARED_LOADBALANCER_VIP"
+    }
+  }
 }
 
 # Create NAT for na-ne2 region

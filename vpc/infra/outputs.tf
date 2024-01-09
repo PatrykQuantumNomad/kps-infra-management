@@ -39,3 +39,8 @@ output "gke_ingress_ip" {
   description = "IP used by GKE ingress nginx controller."
   value       =  module.addresses.external_addresses["${var.gke_ingress_ip_name}"]
 }
+
+output "gke_internal_ingress_ip" {
+  description = "IP used by GKE interanl load balancer."
+  value       =  module.addresses.internal_addresses["${var.gke_internal_ingress_ip_name}"]
+}
