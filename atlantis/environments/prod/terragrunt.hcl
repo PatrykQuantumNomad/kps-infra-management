@@ -77,7 +77,7 @@ inputs = {
   instance_script_path = local.instance_script_path
   working_path         = get_working_dir()
 
-  atlantis_image           = "northamerica-northeast2-docker.pkg.dev/tcinc-dev/tc-tekstack-kps-na-ne2-docker-images/atlantis-vm:3f781a4"
+  atlantis_image           = "northamerica-northeast2-docker.pkg.dev/tcinc-dev/tc-tekstack-kps-na-ne2-docker-images/atlantis-vm:31b104a"
   atlantis_repo_allow_list = [
     "bitbucket.org/tcinc/kps-cluster-deployment",
     "bitbucket.org/tcinc/kps-basic-package",
