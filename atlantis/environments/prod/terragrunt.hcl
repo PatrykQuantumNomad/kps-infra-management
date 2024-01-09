@@ -72,6 +72,7 @@ inputs = {
       "roles/logging.logWriter",
       "roles/monitoring.metricWriter",
       "roles/artifactregistry.reader",
+      "roles/container.serviceAgent"
     ]
 
   instance_script_path = local.instance_script_path
