@@ -31,6 +31,7 @@ locals {
 
   # Get the path to instance script
   instance_script_path = "${get_terragrunt_dir()}/../../scripts/get_instance_details.sh"
+  read_instance_script_path = "${get_terragrunt_dir()}/../../scripts/read_instance_details_file.sh"
 
   # This will get the directory name 'prod'
   environment = basename(path_relative_to_include())
@@ -76,9 +77,10 @@ inputs = {
     ]
 
   instance_script_path = local.instance_script_path
+  read_instance_script_path = local.read_instance_script_path
   working_path         = get_working_dir()
 
-  atlantis_image           = "northamerica-northeast2-docker.pkg.dev/tcinc-dev/tc-tekstack-kps-na-ne2-docker-images/atlantis-vm:31b104a"
+  atlantis_image           = "northamerica-northeast2-docker.pkg.dev/tcinc-dev/tc-tekstack-kps-na-ne2-docker-images/atlantis-vm:29886df"
   atlantis_repo_allow_list = [
     "bitbucket.org/tcinc/kps-cluster-deployment",
     "bitbucket.org/tcinc/kps-basic-package",

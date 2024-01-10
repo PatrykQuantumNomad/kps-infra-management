@@ -24,6 +24,7 @@ locals {
   provider_time_version     = "0.10.0"
   provider_random_version   = "3.6.0"
   provider_cloudinit        = "2.3.3"
+  provider_external_version = "2.3.2"
 
 
   # Group

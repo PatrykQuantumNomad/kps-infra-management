@@ -22,6 +22,7 @@ locals {
   provider_time_version     = local.environment_vars.locals.provider_time_version
   provider_random_version   = local.environment_vars.locals.provider_random_version
   provider_cloudinit        = local.environment_vars.locals.provider_cloudinit
+  provider_external_version = local.environment_vars.locals.provider_external_version
 }
 
 
@@ -69,6 +70,10 @@ terraform {
     cloudinit = {
       source = "hashicorp/cloudinit"
       version = "${local.provider_cloudinit}"
+    }
+    external = {
+      source = "hashicorp/external"
+      version = "${local.provider_external_version}"
     }
   }
 }

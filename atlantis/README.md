@@ -69,3 +69,14 @@ The `prod|stage` environment Terragrunt configuration, located under `environmen
 - Disk configurations and backup policies.
 - Load balancer and health check settings.
 - Security policy enforcement.
+
+### Execute Plan and Apply
+
+To avoid running the script every time, mostly to avoid running the instance details script during
+plan and flag was added.
+
+To trigger the execution of the instance details script use the GET_INSTANCE env var.
+
+```bash
+GET_INSTANCE=true terragrunt apply
+```

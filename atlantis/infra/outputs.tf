@@ -6,7 +6,5 @@
 
 output "atlantis_vm_details" {
   description = "The details of the running instance"
-  value = fileexists("${local.filename}") ? jsondecode(file("${local.filename}")) : { "message" = "File not found or not yet created" }
-
-  depends_on = [ null_resource.get_instance_details ]
+  value       = data.external.instance_details.result
 }

@@ -103,7 +103,7 @@ resource "time_sleep" "wait_after_mig" {
 resource "null_resource" "get_instance_details" {
 
   provisioner "local-exec" {
-    command = "${var.instance_script_path} ${var.instance_group_name} ${var.zone} ${var.project_id} ${data.google_service_account_access_token.default.access_token} ${local.filename}"
+    command = "if [ \"$GET_INSTANCE\" = \"true\" ]; then ${var.instance_script_path} ${var.instance_group_name} ${var.zone} ${var.project_id} ${data.google_service_account_access_token.default.access_token} ${local.filename}; fi"
   }
 
   triggers = {
@@ -111,4 +111,12 @@ resource "null_resource" "get_instance_details" {
   }
 
   depends_on = [time_sleep.wait_after_mig]
+}
+
+# External data source to read the file
+data "external" "instance_details" {
+  program = ["sh", "${var.read_instance_script_path}", "${local.filename}"]
+
+  # Ensure it runs after the file is created
+  depends_on = [null_resource.get_instance_details]
 }
