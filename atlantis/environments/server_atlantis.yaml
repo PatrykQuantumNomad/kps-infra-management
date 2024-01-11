@@ -5,7 +5,8 @@ repos:
   apply_requirements: [mergeable]
   import_requirements: [mergeable]
   workflow: kube-deploy
-  allowed_workflows: [kube-deploy]
+  allowed_workflows: [kube-deploy,kube-deploy-with-vault]
+  allowed_overrides: [workflow]
   allow_custom_workflows: false
   delete_source_branch_on_merge: true
   policy_check: false
@@ -14,7 +15,11 @@ repos:
 
   pre_workflow_hooks:
       # Clean up any files left over from previous runs
-      - run: rm -rf /tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM
+      - run: rm -rf /tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM 2>/dev/null
+
+  post_workflow_hooks:
+      # Clean up Vault vars
+    - run: rm -f /home/atlantis/env_var_vault.sh 2>/dev/null
 webhooks:
 - event: apply
   workspace-regex: .*
@@ -28,6 +33,7 @@ workflows:
       - run: |
           . /home/atlantis/env_var.sh
       - env:
+          # Reduce Terraform suggestion output
           name: TF_IN_AUTOMATION
           value: 'true'
       - run:
@@ -37,24 +43,55 @@ workflows:
       - run: mkdir -p /tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM/$WORKSPACE-$(echo $REPO_REL_DIR | sed 's/\\/-/g')
       - env:
           name: INFRACOST_OUTPUT
-          command: echo "//tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM/$WORKSPACE-$(echo $REPO_REL_DIR | sed 's/\\/-/g')/infracost.json"
-      - run: infracost.sh
+          command: echo "/tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM/$WORKSPACE-$(echo $REPO_REL_DIR | sed 's/\\/-/g')/infracost.json"
+      - run: /kubert/scripts/infracost.sh
       # terrascan bug does not support new tf format version
-      - run: sed -i -e 's/"format_version":"1.2"/"format_version":"0.2"/g' $SHOWFILE && terrascan.sh
+      - run: sed -i -e 's/"format_version":"1.2"/"format_version":"0.2"/g' $SHOWFILE && /kubert/scripts/terrascan.sh
     apply:
       steps:
       - run: |
           . /home/atlantis/env_var.sh
       - env:
+          # Reduce Terraform suggestion output
           name: TF_IN_AUTOMATION
           value: 'true'
       - run: terragrunt apply -input=false $PLANFILE
-    import:
+  kube-deploy-with-vault:
+    plan:
       steps:
+      # Get the data for Vault provider
+      - run: LOG_FILE="/home/atlantis/log/audit.log" /kubert/scripts/retrieve_vault_env_var.sh "tc-tekstack-kps-prod-cluster" "northamerica-northeast2-a" "tcinc-dev" "kubert-security" "vault-client-tls"
+      # Source the data for Vault provider
+      - run: |
+          . /home/atlantis/env_var_vault.sh
+      # Source the data for workflow
+      - run: |
+          . /home/atlantis/env_var.sh
       - env:
-          name: TF_VAR_author
-          command: 'git show -s --format="%ae" $HEAD_COMMIT'
-      - run: terragrunt import -input=false $(printf '%s' $COMMENT_ARGS | sed 's/,/ /' | tr -d '\\')
-    state_rm:
+          # Reduce Terraform suggestion output
+          name: TF_IN_AUTOMATION
+          value: 'true'
+      - run:
+          command: terragrunt plan -input=false $(printf '%s' $COMMENT_ARGS | sed 's/,/ /g' | tr -d '\\') -no-color -out $PLANFILE
+          output: hide
+      - run: terragrunt show -json $PLANFILE > $SHOWFILE
+      - run: mkdir -p /tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM/$WORKSPACE-$(echo $REPO_REL_DIR | sed 's/\\/-/g')
+      - env:
+          name: INFRACOST_OUTPUT
+          command: echo "/tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM/$WORKSPACE-$(echo $REPO_REL_DIR | sed 's/\\/-/g')/infracost.json"
+      - run: /kubert/scripts/infracost.sh
+      # terrascan bug does not support new tf format version
+      - run: sed -i -e 's/"format_version":"1.2"/"format_version":"0.2"/g' $SHOWFILE && /kubert/scripts/terrascan.sh
+    apply:
       steps:
-      - run: terragrunt state rm $(printf '%s' $COMMENT_ARGS | sed 's/,/ /' | tr -d '\\')
+      # Source the data for Vault provider
+      - run: |
+          . /home/atlantis/env_var_vault.sh
+      # Source the data for workflow
+      - run: |
+          . /home/atlantis/env_var.sh
+      - env:
+          # Reduce Terraform suggestion output
+          name: TF_IN_AUTOMATION
+          value: 'true'
+      - run: terragrunt apply -input=false $PLANFILE
