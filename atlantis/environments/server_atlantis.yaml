@@ -12,14 +12,9 @@ repos:
   policy_check: false
   custom_policy_check: false
   repo_locking: true
-
   pre_workflow_hooks:
       # Clean up any files left over from previous runs
       - run: rm -rf /tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM 2>/dev/null
-
-  post_workflow_hooks:
-      # Clean up Vault vars
-    - run: rm -f /home/atlantis/env_var_vault.sh 2>/dev/null
 webhooks:
 - event: apply
   workspace-regex: .*
@@ -30,8 +25,7 @@ workflows:
   kube-deploy:
     plan:
       steps:
-      - run: |
-          . /home/atlantis/env_var.sh
+      - multienv: cat /home/atlantis/env_var.csv
       - env:
           # Reduce Terraform suggestion output
           name: TF_IN_AUTOMATION
@@ -49,8 +43,7 @@ workflows:
       - run: sed -i -e 's/"format_version":"1.2"/"format_version":"0.2"/g' $SHOWFILE && /kubert/scripts/terrascan.sh
     apply:
       steps:
-      - run: |
-          . /home/atlantis/env_var.sh
+      - multienv: cat /home/atlantis/env_var.csv
       - env:
           # Reduce Terraform suggestion output
           name: TF_IN_AUTOMATION
@@ -59,14 +52,9 @@ workflows:
   kube-deploy-with-vault:
     plan:
       steps:
-      # Get the data for Vault provider
-      - run: LOG_FILE="/home/atlantis/log/audit.log" /kubert/scripts/retrieve_vault_env_var.sh "tc-tekstack-kps-prod-cluster" "northamerica-northeast2-a" "tcinc-dev" "kubert-security" "vault-client-tls"
-      # Source the data for Vault provider
-      - run: |
-          . /home/atlantis/env_var_vault.sh
-      # Source the data for workflow
-      - run: |
-          . /home/atlantis/env_var.sh
+      - run: LOG_FILE="/home/atlantis/log/audit.log" ENV_VAULT_FILE=/home/atlantis/env_var_vault.csv /kubert/scripts/retrieve_vault_env_var.sh "tc-tekstack-kps-prod-cluster" "northamerica-northeast2-a" "tcinc-dev" "kubert-security" "vault-client-tls"
+      - multienv: cat /home/atlantis/env_var_vault.csv
+      - multienv: cat /home/atlantis/env_var.csv
       - env:
           # Reduce Terraform suggestion output
           name: TF_IN_AUTOMATION
@@ -84,12 +72,8 @@ workflows:
       - run: sed -i -e 's/"format_version":"1.2"/"format_version":"0.2"/g' $SHOWFILE && /kubert/scripts/terrascan.sh
     apply:
       steps:
-      # Source the data for Vault provider
-      - run: |
-          . /home/atlantis/env_var_vault.sh
-      # Source the data for workflow
-      - run: |
-          . /home/atlantis/env_var.sh
+      - multienv: cat /home/atlantis/env_var_vault.csv
+      - multienv: cat /home/atlantis/env_var.csv
       - env:
           # Reduce Terraform suggestion output
           name: TF_IN_AUTOMATION
