@@ -93,6 +93,7 @@ module "bastion" {
       "apt-get update",
       "apt-get install -y bash-completion kubectl dnsutils tinyproxy",
       "grep -qxF 'Allow localhost' /etc/tinyproxy/tinyproxy.conf || echo 'Allow localhost' >> /etc/tinyproxy/tinyproxy.conf",
+      "chown -R tinyproxy:tinyproxy /var/log/tinyproxy/",
       "service tinyproxy restart"
     ])
   }
