@@ -9,6 +9,8 @@
 | egress\_ip\_name | Field that carries the egress IP reserverd. | `string` | n/a | yes |
 | environment | The deployment environment. | `string` | n/a | yes |
 | gke\_ingress\_ip\_name | Field that carries the GKE ingress IP reserved. | `string` | n/a | yes |
+| gke\_internal\_ingress\_ip\_name | Field that carries the GKE internal ingress IP reserved. | `string` | n/a | yes |
+| primary\_subnet\_name | Name of the primary subnet to be used for most resource deployments. | `string` | n/a | yes |
 | project\_id | Google Cloud project ID to use. | `string` | n/a | yes |
 | region | The primary region for a subnet. | `string` | n/a | yes |
 | region\_secondary | The secondary region for a subnet. | `string` | n/a | yes |
@@ -25,6 +27,7 @@
 | atlantis\_ip | Atlantis IP. |
 | firewall\_default\_rules | Default firewall rules. |
 | gke\_ingress\_ip | IP used by GKE ingress nginx controller. |
+| gke\_internal\_ingress\_ip | IP used by GKE interanl load balancer. |
 | subnet\_secondary\_ranges | Secondary IP ranges for Subnets |
 | vpc\_id | Fully qualified network id. |
 | vpc\_subnet\_ids | Map of subnet IDs keyed by name. |

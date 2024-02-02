@@ -2,7 +2,7 @@
 #
 # Global configuration for all the environments
 #
-# Copyright 2023 Translucent Computing Inc.
+# Copyright 2024 Translucent Computing Inc.
 
 
 locals {
@@ -33,7 +33,7 @@ remote_state {
     project                     = "${local.project_id}"
     location                    = "${local.region}"
     bucket                      = "${local.bucket_name}"
-    prefix                      = "artifact_registry/${path_relative_to_include()}"
+    prefix                      = "artifact_registry/helm/${path_relative_to_include()}"
     skip_bucket_creation        = true
     impersonate_service_account = "${local.service_account}"
   }
