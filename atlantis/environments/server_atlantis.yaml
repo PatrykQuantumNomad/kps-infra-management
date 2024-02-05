@@ -13,8 +13,9 @@ repos:
   custom_policy_check: false
   repo_locking: true
   pre_workflow_hooks:
-      # Clean up any files left over from previous runs
-      - run: rm -rf /tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM 2>/dev/null
+    # Clean up any files left over from previous runs
+    - run: |
+        rm -rf /tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM 2>/dev/null
 webhooks:
 - event: apply
   workspace-regex: .*
@@ -41,6 +42,7 @@ workflows:
       - run: /kubert/scripts/infracost.sh
       # terrascan bug does not support new tf format version
       - run: sed -i -e 's/"format_version":"1.2"/"format_version":"0.2"/g' $SHOWFILE && /kubert/scripts/terrascan.sh
+      - run: checkov -f $SHOWFILE --soft-fail --openai-api-key $OPENAI_API_KEY
     apply:
       steps:
       - multienv: cat /home/atlantis/env_var.csv
@@ -70,6 +72,7 @@ workflows:
       - run: /kubert/scripts/infracost.sh
       # terrascan bug does not support new tf format version
       - run: sed -i -e 's/"format_version":"1.2"/"format_version":"0.2"/g' $SHOWFILE && /kubert/scripts/terrascan.sh
+      - run: checkov -f $SHOWFILE --soft-fail --openai-api-key $OPENAI_API_KEY
     apply:
       steps:
       - multienv: cat /home/atlantis/env_var_vault.csv
