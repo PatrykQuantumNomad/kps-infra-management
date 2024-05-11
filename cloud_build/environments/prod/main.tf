@@ -77,7 +77,7 @@ module "image_triggers" {
     }
     kube-job = {
       filename        = "kube-job/cloudbuild.yaml"
-      included_files  =  ["kube-job/**"]
+      included_files  =  ["kube-job/**", "common/**"]
       service_account = module.cb_sa.id
       template = {
         branch_name = "^master$"

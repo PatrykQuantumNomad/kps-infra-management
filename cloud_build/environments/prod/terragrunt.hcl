@@ -25,5 +25,5 @@ inputs = {
   project_id            = local.project_id
   region                = local.region
   data_ar_bucket        = local.bucket_name
-  data_ar_bucket_prefix = "artifact_registry/prod"
+  data_ar_bucket_prefix = "artifact_registry/container/prod"
 }
