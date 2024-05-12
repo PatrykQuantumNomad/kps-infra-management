@@ -80,3 +80,91 @@ To trigger the execution of the instance details script use the GET_INSTANCE env
 ```bash
 GET_INSTANCE=true terragrunt apply
 ```
+
+## Atlantis configuration (atlantis.yaml)
+
+atlantis.yaml defines workflows for different deployment scenarios. 
+
+### Overall Structure
+
+1. Repos Configuration:
+
+- Allows matching any repo and branch.
+- Specifies requirements for plan, apply, and import.
+- Configures default and allowed workflows.
+- Sets up cleanup hooks and Slack notifications.
+
+2. Workflows:
+
+- kube-deploy: Standard Terraform/Terragrunt deployment.
+- kube-deploy-with-vault: Adds Vault integration.
+- kube-deploy-with-vault-keycloak: Adds both Vault and Keycloak integrations.
+
+### kube-deploy Workflow
+
+- Plan Steps:
+
+  - Print environment variables.
+  - Reduce Terraform output noise.
+  - Run terragrunt plan with arguments.
+  - Output the plan to JSON.
+  - Create directory for outputs.
+  - Set INFRACOST_OUTPUT environment variable.
+  - Run infracost.sh.
+  - Adjust Terraform format version for terrascan.sh.
+  - Run checkov with OpenAI API key.
+
+- Apply Steps:
+
+  - Print environment variables.
+  - Reduce Terraform output noise.
+  - Apply the Terraform plan.
+
+### kube-deploy-with-vault Workflow
+
+- Plan Steps:
+
+  - Run retrieve_vault_env_var.sh to get Vault variables.
+  - Print environment variables.
+  - Reduce Terraform output noise.
+  - Run terragrunt plan with arguments.
+  - Output the plan to JSON.
+  - Create directory for outputs.
+  - Set INFRACOST_OUTPUT environment variable.
+  - Run infracost.sh.
+  - Adjust Terraform format version for terrascan.sh.
+  - Run checkov with OpenAI API key.
+
+- Apply Steps:
+
+  - Print environment variables.
+  - Reduce Terraform output noise.
+  - Apply the Terraform plan.
+
+### kube-deploy-with-vault-keycloak Workflow
+
+- Plan Steps:
+
+  - Extract Environment:
+    - Retrieve environment from directory structure using basename $(dirname $(pwd)).
+  - Run Scripts:
+    - Run retrieve_vault_env_var.sh with hardcoded parameters.
+    - Run retrieve_keycloak_env_var.sh with extracted environment and other parameters.
+  - Print Environment Variables:
+    - Print Vault and general environment variables.
+  - Reduce Terraform Output:
+    - Set TF_IN_AUTOMATION to reduce Terraform suggestion output.
+  - Run Terraform Commands:
+    - Run terragrunt plan with arguments.
+    - Output the plan to JSON.
+    - Create directory for outputs.
+    - Set INFRACOST_OUTPUT environment variable.
+    - Run infracost.sh.
+    - Adjust Terraform format version for terrascan.sh.
+    - Run checkov with OpenAI API key.
+
+- Apply Steps:
+
+  - Print Vault and general environment variables.
+  - Reduce Terraform output noise.
+  - Apply the Terraform plan.

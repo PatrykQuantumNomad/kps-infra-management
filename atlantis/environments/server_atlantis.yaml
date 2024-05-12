@@ -54,7 +54,67 @@ workflows:
   kube-deploy-with-vault:
     plan:
       steps:
-      - run: LOG_FILE="/home/atlantis/log/audit.log" ENV_VAULT_FILE=/home/atlantis/env_var_vault.csv /kubert/scripts/retrieve_vault_env_var.sh "tc-tekstack-kps-prod-cluster" "northamerica-northeast2-a" "tcinc-dev" "kubert-security" "vault-client-tls"
+      - run: |
+          LOG_FILE="/home/atlantis/log/audit.log" \
+          ENV_VAULT_FILE=/home/atlantis/env_var_vault.csv \
+          /kubert/scripts/retrieve_vault_env_var.sh \
+          "tc-tekstack-kps-prod-cluster" \
+          "northamerica-northeast2-a" \
+          "tcinc-dev" \
+          "kubert-security" \
+          "vault-client-tls"
+      - multienv: cat /home/atlantis/env_var_vault.csv
+      - multienv: cat /home/atlantis/env_var.csv
+      - env:
+          # Reduce Terraform suggestion output
+          name: TF_IN_AUTOMATION
+          value: 'true'
+      - run:
+          command: terragrunt plan -input=false $(printf '%s' $COMMENT_ARGS | sed 's/,/ /g' | tr -d '\\') -no-color -out $PLANFILE
+          output: hide
+      - run: terragrunt show -json $PLANFILE > $SHOWFILE
+      - run: mkdir -p /tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM/$WORKSPACE-$(echo $REPO_REL_DIR | sed 's/\\/-/g')
+      - env:
+          name: INFRACOST_OUTPUT
+          command: echo "/tmp/$BASE_REPO_OWNER-$BASE_REPO_NAME-$PULL_NUM/$WORKSPACE-$(echo $REPO_REL_DIR | sed 's/\\/-/g')/infracost.json"
+      - run: /kubert/scripts/infracost.sh
+      # terrascan bug does not support new tf format version
+      - run: sed -i -e 's/"format_version":"1.2"/"format_version":"0.2"/g' $SHOWFILE && /kubert/scripts/terrascan.sh
+      - run: checkov -f $SHOWFILE --soft-fail --openai-api-key $OPENAI_API_KEY
+    apply:
+      steps:
+      - multienv: cat /home/atlantis/env_var_vault.csv
+      - multienv: cat /home/atlantis/env_var.csv
+      - env:
+          # Reduce Terraform suggestion output
+          name: TF_IN_AUTOMATION
+          value: 'true'
+      - run: terragrunt apply -input=false $PLANFILE
+  kube-deploy-with-vault-keycloak:
+    plan:
+      steps:
+      - env:
+            name: ENVIRONMENT
+            command: 'echo $(pwd) | awk -F"/environments/" ''{print $2}'' | awk -F"/" ''{print $1}'''
+      - run: |
+          LOG_FILE="/home/atlantis/log/audit.log" \
+          ENV_VAULT_FILE=/home/atlantis/env_var_vault.csv \
+          /kubert/scripts/retrieve_vault_env_var.sh \
+          "tc-tekstack-kps-prod-cluster" \
+          "northamerica-northeast2-a" \
+          "tcinc-dev" \
+          "kubert-security" \
+          "vault-client-tls"
+      - run: |
+          LOG_FILE="/home/atlantis/log/audit.log" \
+          ENV_VAULT_FILE=/home/atlantis/env_var_vault.csv \
+          /kubert/scripts/retrieve_keycloak_env_var.sh \
+          "$ENVIRONMENT" \
+          "tc-tekstack-kps-terraform-state-bucket" \
+          "tcinc-dev" \
+          "northamerica-northeast2" \
+          "northamerica-northeast2-a" \
+          "tc-tekstack-kps-priv-gke-sa@tcinc-dev.iam.gserviceaccount.com"
       - multienv: cat /home/atlantis/env_var_vault.csv
       - multienv: cat /home/atlantis/env_var.csv
       - env:
