@@ -15,9 +15,10 @@ data "terraform_remote_state" "artifact_registry" {
 
 locals {
   # Image names
-  image_developer_tools = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/developer-tools"
-  image_atlantis_vm     = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/atlantis-vm"
-  image_kube_job        = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/kube-job"
+  image_developer_tools    = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/developer-tools"
+  image_atlantis_vm        = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/atlantis-vm"
+  image_kube_job           = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/kube-job"
+  image_vault_pki_exporter = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/vault-pki-exporter"
 }
 
 # Create service account for the cloud build triggers
@@ -91,6 +92,24 @@ module "image_triggers" {
       }
       substitutions = {
         _IMAGE = local.image_kube_job
+      }
+    }
+    vault-pki-exporter-job = {
+      filename        = "vault-pki-exporter/cloudbuild.yaml"
+      included_files  =  ["vault-pki-exporter/**"]
+      service_account = module.cb_sa.id
+      template = {
+        branch_name = "^master$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-images"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "vault-pki-exporter/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_vault_pki_exporter
       }
     }
   }
