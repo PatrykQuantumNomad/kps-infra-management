@@ -85,7 +85,8 @@ inputs = {
     "bitbucket.org/tcinc/kps-cluster-deployment",
     "bitbucket.org/tcinc/kps-basic-package",
     "bitbucket.org/tcinc/kps-infra-management",
-    "bitbucket.org/tcinc/kps-observability-package"
+    "bitbucket.org/tcinc/kps-observability-package",
+    "bitbucket.org/tcinc/kps-assistant"
   ]
   atlantis_port               = 5000
   atlantis_data_dir           = "/home/atlantis"
