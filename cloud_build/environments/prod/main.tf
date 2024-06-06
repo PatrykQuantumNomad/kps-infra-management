@@ -19,6 +19,7 @@ locals {
   image_atlantis_vm        = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/atlantis-vm"
   image_kube_job           = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/kube-job"
   image_vault_pki_exporter = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/vault-pki-exporter"
+  image_popeye             = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/popeye"
 }
 
 # Create service account for the cloud build triggers
@@ -110,6 +111,24 @@ module "image_triggers" {
       }
       substitutions = {
         _IMAGE = local.image_vault_pki_exporter
+      }
+    }
+    popeye-job = {
+      filename        = "popeye/cloudbuild.yaml"
+      included_files  =  ["popeye/**"]
+      service_account = module.cb_sa.id
+      template = {
+        branch_name = "^master$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-images"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "popeye/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_popeye
       }
     }
   }
