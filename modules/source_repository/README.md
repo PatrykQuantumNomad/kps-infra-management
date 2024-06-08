@@ -35,7 +35,7 @@ module "repo" {
 |------|-------------|------|---------|:--------:|
 | location | The Cloud Build location for the trigger. | `string` | n/a | yes |
 | project\_id | Project used for resources. | `string` | n/a | yes |
-| triggers | Cloud Build triggers. | <pre>map(object({<br>    filename        = string<br>    included_files  = list(string)<br>    service_account = string<br>    substitutions   = map(string)<br>    template = object({<br>      branch_name = string<br>      project_id  = string<br>      tag_name    = string<br>      repo_name   = string<br>    })<br>    git_file_source = object({<br>      path      = string<br>      repo_type = string<br>    })<br>  }))</pre> | `{}` | no |
+| triggers | Cloud Build triggers. | <pre>map(object({<br>    filename        = string<br>    included_files  = list(string)<br>    service_account = string<br>    substitutions   = map(string)<br>    description     = string<br>    template = object({<br>      branch_name = string<br>      project_id  = string<br>      tag_name    = string<br>      repo_name   = string<br>    })<br>    git_file_source = object({<br>      path      = string<br>      repo_type = string<br>    })<br>  }))</pre> | `{}` | no |
 
 ## Outputs
 
