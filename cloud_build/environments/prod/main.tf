@@ -176,6 +176,7 @@ module "image_triggers" {
         _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
         _INGRESS_URL = "runner.kubert.tekstackapps.com"
         _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
+        _NAMESPACE = "kubert-assistant"
       }
     }
   }
