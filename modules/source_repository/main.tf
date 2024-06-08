@@ -9,7 +9,7 @@ resource "google_cloudbuild_trigger" "default" {
   project         = var.project_id
   location        = var.location
   name            = join("", ["kps-cloud-build-", each.key])
-  description     = "Cloud Build trigger that will listen to changes on ${join("", [try(each.value.template.repo_name, null)])}"
+  description     = "Trigger on ${join("", [try(each.value.template.repo_name, null)])} - ${each.value.description}"
   filename        = each.value.filename
   included_files  = each.value.included_files
   service_account = each.value.service_account

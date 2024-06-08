@@ -13,6 +13,24 @@ data "terraform_remote_state" "artifact_registry" {
   }
 }
 
+# Retrieve Ingress from TF state
+data "terraform_remote_state" "ingress" {
+  backend = "gcs"
+  config = {
+    bucket = var.data_ingress_bucket
+    prefix = var.data_ingress_bucket_prefix
+  }
+}
+
+# Retrieve Ingress from TF state
+data "terraform_remote_state" "certs" {
+  backend = "gcs"
+  config = {
+    bucket = var.data_certs_bucket
+    prefix = var.data_certs_bucket_prefix
+  }
+}
+
 locals {
   # Image names
   image_developer_tools    = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/developer-tools"
@@ -20,6 +38,7 @@ locals {
   image_kube_job           = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/kube-job"
   image_vault_pki_exporter = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/vault-pki-exporter"
   image_popeye             = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/popeye"
+  image_command_runner     = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/command-runner"
 }
 
 # Create service account for the cloud build triggers
@@ -63,6 +82,7 @@ module "image_triggers" {
       filename        = "atlantis-vm/cloudbuild.yaml"
       included_files  =  ["atlantis-vm/**", "common/**"]
       service_account = module.cb_sa.id
+      description = "Atlantis IaC CI/CD"
       template = {
         branch_name = "^master$"
         project_id  = var.project_id
@@ -81,6 +101,7 @@ module "image_triggers" {
       filename        = "kube-job/cloudbuild.yaml"
       included_files  =  ["kube-job/**", "common/**"]
       service_account = module.cb_sa.id
+      description     = "Kube job container."
       template = {
         branch_name = "^master$"
         project_id  = var.project_id
@@ -99,6 +120,7 @@ module "image_triggers" {
       filename        = "vault-pki-exporter/cloudbuild.yaml"
       included_files  =  ["vault-pki-exporter/**"]
       service_account = module.cb_sa.id
+      description     = "Vault PKI exporter container."
       template = {
         branch_name = "^master$"
         project_id  = var.project_id
@@ -117,6 +139,7 @@ module "image_triggers" {
       filename        = "popeye/cloudbuild.yaml"
       included_files  =  ["popeye/**"]
       service_account = module.cb_sa.id
+      description     = "Popeye CLI container."
       template = {
         branch_name = "^master$"
         project_id  = var.project_id
@@ -129,6 +152,30 @@ module "image_triggers" {
       }
       substitutions = {
         _IMAGE = local.image_popeye
+      }
+    }
+    command-runner-job = {
+      filename        = "kube-command-runner/cloudbuild.yaml"
+      included_files  =  ["kube-command-runner/**"]
+      service_account = module.cb_sa.id
+      description     = "Kube command runner deployment."
+      template = {
+        branch_name = "^master$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-images"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "kube-command-runner/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_command_runner
+        _CLUSTER_NAME = "tc-tekstack-kps-prod-cluster"
+        _CLUSTER_LOCATION = "northamerica-northeast2-a"
+        _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
+        _INGRESS_URL = "runner.kubert.tekstackapps.com"
+        _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
       }
     }
   }

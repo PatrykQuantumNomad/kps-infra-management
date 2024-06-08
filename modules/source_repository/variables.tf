@@ -21,6 +21,7 @@ variable "triggers" {
     included_files  = list(string)
     service_account = string
     substitutions   = map(string)
+    description     = string
     template = object({
       branch_name = string
       project_id  = string

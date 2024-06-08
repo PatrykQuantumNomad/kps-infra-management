@@ -23,3 +23,23 @@ variable "data_ar_bucket_prefix" {
   description = "The GCS bucket prefix where the Artifact Registry configuration is stored."
   type        = string
 }
+
+variable "data_ingress_bucket" {
+  description = "The GCS bucket where the Ingress configuration is stored."
+  type        = string
+}
+
+variable "data_ingress_bucket_prefix" {
+  description = "The GCS bucket prefix where the Ingress configuration is stored."
+  type        = string
+}
+
+variable "data_certs_bucket" {
+  description = "The GCS bucket where the Certs configuration is stored."
+  type        = string
+}
+
+variable "data_certs_bucket_prefix" {
+  description = "The GCS bucket prefix where the Certs configuration is stored."
+  type        = string
+}

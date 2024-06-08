@@ -26,4 +26,13 @@ inputs = {
   region                = local.region
   data_ar_bucket        = local.bucket_name
   data_ar_bucket_prefix = "artifact_registry/container/prod"
+
+  # Ingress TF state config
+  data_ingress_bucket        = "tc-tekstack-kps-terraform-state-bucket"
+  data_ingress_bucket_prefix = "gke/ingress/nginx_ingress/prod"
+
+  # Certs TF state config
+  data_certs_bucket        = "tc-tekstack-kps-terraform-state-bucket"
+  data_certs_bucket_prefix = "gke/ingress/cert-manager/certs/prod"
+
 }
