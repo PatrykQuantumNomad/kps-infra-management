@@ -49,7 +49,8 @@ module "cb_sa" {
   iam_project_roles = {
     "${var.project_id}" = [
       "roles/cloudbuild.builds.builder",
-      "roles/iam.serviceAccountUser"
+      "roles/iam.serviceAccountUser",
+      "roles/container.developer"
     ]
   }
 }
