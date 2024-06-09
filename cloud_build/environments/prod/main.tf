@@ -205,7 +205,7 @@ resource "google_cloudbuild_worker_pool" "pool" {
   worker_config {
     disk_size_gb = 100
     machine_type = "e2-standard-8"
-    no_external_ip = true
+    no_external_ip = false
   }
   network_config {
     peered_network = data.terraform_remote_state.vpc.outputs.private_pool_peering_vpc_id
