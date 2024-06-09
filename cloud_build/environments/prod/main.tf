@@ -53,6 +53,7 @@ locals {
   image_vault_pki_exporter = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/vault-pki-exporter"
   image_popeye             = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/popeye"
   image_command_runner     = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/command-runner"
+  image_helm_builder       = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/helm-builder"
 }
 
 # Create service account for the cloud build triggers
@@ -168,6 +169,25 @@ module "image_triggers" {
       }
       substitutions = {
         _IMAGE = local.image_popeye
+      }
+    }
+    helm-builder-job = {
+      filename        = "cloud-builder-helm/cloudbuild.yaml"
+      included_files  =  ["cloud-builder-helm/**"]
+      service_account = module.cb_sa.id
+      description     = "Helm Cloud Builder image."
+      template = {
+        branch_name = "^master$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-images"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "cloud-builder-helm/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_helm_builder
       }
     }
     command-runner-job = {
