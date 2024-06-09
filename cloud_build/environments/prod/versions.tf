@@ -4,10 +4,10 @@ terraform {
 
   required_providers {
     google = {
-      version = "5.8.0"
+      version = "5.32.0"
     }
     google-beta = {
-      version = "5.8.0"
+      version = "5.32.0"
     }
   }
 }

@@ -31,7 +31,21 @@ data "terraform_remote_state" "certs" {
   }
 }
 
+# Retrieve VPC from TF state
+data "terraform_remote_state" "vpc" {
+  backend = "gcs"
+  config = {
+    bucket = var.data_vpc_bucket
+    prefix = var.data_vpc_bucket_prefix
+  }
+}
+
 locals {
+
+  kubert_cluster_name   = "tc-tekstack-kps-prod-cluster"
+  kubert_cluster_region = "northamerica-northeast2"
+  kubert_cluster_zone   = "northamerica-northeast2-a"
+
   # Image names
   image_developer_tools    = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/developer-tools"
   image_atlantis_vm        = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/atlantis-vm"
@@ -50,7 +64,8 @@ module "cb_sa" {
     "${var.project_id}" = [
       "roles/cloudbuild.builds.builder",
       "roles/iam.serviceAccountUser",
-      "roles/container.developer"
+      "roles/container.developer",
+      "roles/cloudbuild.workerPoolUser"
     ]
   }
 }
@@ -172,13 +187,28 @@ module "image_triggers" {
       }
       substitutions = {
         _IMAGE = local.image_command_runner
-        _CLUSTER_NAME = "tc-tekstack-kps-prod-cluster"
-        _CLUSTER_LOCATION = "northamerica-northeast2-a"
+        _CLUSTER_NAME = local.kubert_cluster_name
+        _CLUSTER_LOCATION = local.kubert_cluster_zone
         _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
         _INGRESS_URL = "runner.kubert.tekstackapps.com"
         _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
         _NAMESPACE = "kubert-assistant"
       }
     }
+  }
+}
+
+# Create private worker pool
+resource "google_cloudbuild_worker_pool" "pool" {
+  name = "kubert-pool"
+  location = local.kubert_cluster_region
+  worker_config {
+    disk_size_gb = 100
+    machine_type = "e2-standard-8"
+    no_external_ip = true
+  }
+  network_config {
+    peered_network = data.terraform_remote_state.vpc.outputs.private_pool_peering_vpc_id
+    peered_network_ip_range = "/29"
   }
 }

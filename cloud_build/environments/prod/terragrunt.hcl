@@ -19,13 +19,17 @@ locals {
   region           = local.environment_vars.locals.region
   short_region     = local.environment_vars.locals.short_region
   bucket_name      = local.environment_vars.locals.bucket_name
+
+  # This will get the directory name 'prod'
+  environment = basename(path_relative_to_include())
 }
 
 inputs = {
+  environment           = local.environment
   project_id            = local.project_id
   region                = local.region
   data_ar_bucket        = local.bucket_name
-  data_ar_bucket_prefix = "artifact_registry/container/prod"
+  data_ar_bucket_prefix = "artifact_registry/container/${local.environment}"
 
   # Ingress TF state config
   data_ingress_bucket        = "tc-tekstack-kps-terraform-state-bucket"
@@ -34,5 +38,9 @@ inputs = {
   # Certs TF state config
   data_certs_bucket        = "tc-tekstack-kps-terraform-state-bucket"
   data_certs_bucket_prefix = "gke/ingress/cert-manager/certs/prod"
+
+  # VPC state config
+  data_vpc_bucket        = "tc-tekstack-kps-terraform-state-bucket"
+  data_vpc_bucket_prefix = "vpc/${local.environment}"
 
 }

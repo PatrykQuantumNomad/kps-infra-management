@@ -25,7 +25,7 @@ locals {
   terraform_version = "1.6.6"
 
   # Provider Version
-  provider_google_version = "5.8.0"
+  provider_google_version = "5.32.0"
 
   # Group
   group_devops="devops-crew@translucentcomputing.com"

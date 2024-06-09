@@ -93,4 +93,9 @@ inputs = {
     },
 
   ]
+
+  private_pool_peering_vpc_name = "cloud-build-peering"
+  private_pool_address_range    = "10.18.0.0/23" # Each private pool created will use /24 from this range. /23 is 512 which is 2 pools
+
+  kubert_gke_master_cidr_block = "172.16.0.32/28"
 }

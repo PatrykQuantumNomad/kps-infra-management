@@ -449,7 +449,7 @@ module "vpc" {
 | name | The name of the network being created. | `string` | n/a | yes |
 | peering\_config | VPC peering configuration. | <pre>object({<br>    peer_vpc_self_link = string<br>    create_remote_peer = optional(bool, true)<br>    export_routes      = optional(bool)<br>    import_routes      = optional(bool)<br>  })</pre> | `null` | no |
 | project\_id | The ID of the project where this VPC will be created. | `string` | n/a | yes |
-| psa\_config | The Private Service Access configuration for Service Networking. | <pre>object({<br>    ranges         = map(string)<br>    export_routes  = optional(bool, false)<br>    import_routes  = optional(bool, false)<br>    peered_domains = optional(list(string), [])<br>  })</pre> | `null` | no |
+| psa\_configs | The Private Service Access configuration. | <pre>list(object({<br>    deletion_policy  = optional(string, null)<br>    ranges           = map(string)<br>    export_routes    = optional(bool, false)<br>    import_routes    = optional(bool, false)<br>    peered_domains   = optional(list(string), [])<br>    service_producer = optional(string, "servicenetworking.googleapis.com")<br>  }))</pre> | `[]` | no |
 | routes | Network routes, keyed by name. | <pre>map(object({<br>    description   = optional(string, "Terraform-managed.")<br>    dest_range    = string<br>    next_hop_type = string # gateway, instance, ip, vpn_tunnel, ilb<br>    next_hop      = string<br>    priority      = optional(number)<br>    tags          = optional(list(string))<br>  }))</pre> | `{}` | no |
 | routing\_mode | The network routing mode (default 'GLOBAL'). | `string` | `"GLOBAL"` | no |
 | shared\_vpc\_host | Enable shared VPC for this project. | `bool` | `false` | no |

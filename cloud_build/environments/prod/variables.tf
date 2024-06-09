@@ -43,3 +43,13 @@ variable "data_certs_bucket_prefix" {
   description = "The GCS bucket prefix where the Certs configuration is stored."
   type        = string
 }
+
+variable "data_vpc_bucket" {
+  description = "The GCS bucket where the VPC configuration is stored."
+  type        = string
+}
+
+variable "data_vpc_bucket_prefix" {
+  description = "The GCS bucket prefix where the VPC configuration is stored."
+  type        = string
+}
