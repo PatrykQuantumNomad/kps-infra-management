@@ -213,6 +213,7 @@ module "image_triggers" {
         _INGRESS_URL = "runner.kubert.tekstackapps.com"
         _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
         _NAMESPACE = "kubert-assistant"
+        _HELM_BUILDER_IMAGE = local.image_helm_builder
       }
     }
   }
