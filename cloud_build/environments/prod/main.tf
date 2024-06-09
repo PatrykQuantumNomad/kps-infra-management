@@ -66,7 +66,8 @@ module "cb_sa" {
       "roles/cloudbuild.builds.builder",
       "roles/iam.serviceAccountUser",
       "roles/container.developer",
-      "roles/cloudbuild.workerPoolUser"
+      "roles/cloudbuild.workerPoolUser",
+      "roles/container.admin"
     ]
   }
 }
