@@ -141,7 +141,57 @@ locals {
         _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
         _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
         _HELM_BUILDER_IMAGE = local.image_helm_builder
-        _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.name
+        _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
+      }
+    }
+    lobechat-plugin-command-runner-job = {
+      filename        = "lobe-chat-plugin-command-runner/cloudbuild.yaml"
+      included_files  =  ["lobe-chat-plugin-command-runner/**"]
+      service_account = module.cb_sa.id
+      description     = "Lobechat Plugin command runner deployment."
+      template = {
+        branch_name = "^main$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-assistant"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "lobe-chat-plugin-command-runner/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_lobechat_command_runner
+        _CLUSTER_NAME = local.kubert_cluster_name
+        _CLUSTER_LOCATION = local.kubert_cluster_zone
+        _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
+        _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
+        _HELM_BUILDER_IMAGE = local.image_helm_builder
+        _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
+      }
+    }
+    lobechat-job = {
+      filename        = "cloudbuild.yaml"
+      included_files  =  ["/**"]
+      service_account = module.cb_sa.id
+      description     = "Lobe-chat deployment."
+      template = {
+        branch_name = "^main$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-lobe-chat"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_lobechat
+        _CLUSTER_NAME = local.kubert_cluster_name
+        _CLUSTER_LOCATION = local.kubert_cluster_zone
+        _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
+        _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
+        _HELM_BUILDER_IMAGE = local.image_helm_builder
+        _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
       }
     }
   }
