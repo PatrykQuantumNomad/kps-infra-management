@@ -7,6 +7,8 @@
 | data\_ar\_bucket\_prefix | The GCS bucket prefix where the Artifact Registry configuration is stored. | `string` | n/a | yes |
 | data\_certs\_bucket | The GCS bucket where the Certs configuration is stored. | `string` | n/a | yes |
 | data\_certs\_bucket\_prefix | The GCS bucket prefix where the Certs configuration is stored. | `string` | n/a | yes |
+| data\_helm\_repo\_bucket | The GCS bucket where the Helm repo configuration is stored. | `string` | n/a | yes |
+| data\_helm\_repo\_bucket\_prefix | The GCS bucket prefix where the Helm repo configuration is stored. | `string` | n/a | yes |
 | data\_ingress\_bucket | The GCS bucket where the Ingress configuration is stored. | `string` | n/a | yes |
 | data\_ingress\_bucket\_prefix | The GCS bucket prefix where the Ingress configuration is stored. | `string` | n/a | yes |
 | data\_vpc\_bucket | The GCS bucket where the VPC configuration is stored. | `string` | n/a | yes |

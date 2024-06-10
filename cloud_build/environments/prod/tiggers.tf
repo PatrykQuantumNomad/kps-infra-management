@@ -171,7 +171,7 @@ locals {
     }
     lobechat-job = {
       filename        = "cloudbuild.yaml"
-      included_files  =  ["/**"]
+      included_files  =  []
       service_account = module.cb_sa.id
       description     = "Lobe-chat deployment."
       template = {
