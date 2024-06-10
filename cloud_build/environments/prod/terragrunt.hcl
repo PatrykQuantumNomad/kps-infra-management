@@ -43,4 +43,7 @@ inputs = {
   data_vpc_bucket        = "tc-tekstack-kps-terraform-state-bucket"
   data_vpc_bucket_prefix = "vpc/${local.environment}"
 
+  # Helm repo state config
+  data_helm_repo_bucket        = "tc-tekstack-kps-terraform-state-bucket"
+  data_helm_repo_bucket_prefix = "artifact_registry/helm/${local.environment}"
 }

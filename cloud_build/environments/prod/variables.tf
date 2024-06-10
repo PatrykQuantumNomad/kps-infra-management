@@ -53,3 +53,13 @@ variable "data_vpc_bucket_prefix" {
   description = "The GCS bucket prefix where the VPC configuration is stored."
   type        = string
 }
+
+variable "data_helm_repo_bucket" {
+  description = "The GCS bucket where the Helm repo configuration is stored."
+  type        = string
+}
+
+variable "data_helm_repo_bucket_prefix" {
+  description = "The GCS bucket prefix where the Helm repo configuration is stored."
+  type        = string
+}

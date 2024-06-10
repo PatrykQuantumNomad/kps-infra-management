@@ -1,0 +1,148 @@
+/**
+ * Trigger for Cloud Build.
+ *
+ * Copyright 2024 Translucent Computing Inc.
+ */
+
+locals {
+  triggers = {
+    # developer-tools = {
+    #   filename        = "cloudbuild.yaml"
+    #   included_files  = null
+    #   service_account = module.cb_sa.id
+    #   template = {
+    #     branch_name = "^master$"
+    #     project_id  = var.project_id
+    #     repo_name   = "bitbucket_tcinc_iac-developer-tools"
+    #     tag_name    = null
+    #   }
+    #   git_file_source = {
+    #     path      = "cloudbuild.yaml"
+    #     repo_type = "CLOUD_SOURCE_REPOSITORIES"
+    #   }
+    #   substitutions = {
+    #     _IMAGE = local.image_developer_tools
+    #   }
+    # }
+    atlantis = {
+      filename        = "atlantis-vm/cloudbuild.yaml"
+      included_files  =  ["atlantis-vm/**", "common/**"]
+      service_account = module.cb_sa.id
+      description = "Atlantis IaC CI/CD"
+      template = {
+        branch_name = "^master$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-images"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "atlantis-vm/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_atlantis_vm
+      }
+    }
+    kube-job = {
+      filename        = "kube-job/cloudbuild.yaml"
+      included_files  =  ["kube-job/**", "common/**"]
+      service_account = module.cb_sa.id
+      description     = "Kube job container."
+      template = {
+        branch_name = "^master$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-images"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "kube-job/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_kube_job
+      }
+    }
+    vault-pki-exporter-job = {
+      filename        = "vault-pki-exporter/cloudbuild.yaml"
+      included_files  =  ["vault-pki-exporter/**"]
+      service_account = module.cb_sa.id
+      description     = "Vault PKI exporter container."
+      template = {
+        branch_name = "^master$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-images"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "vault-pki-exporter/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_vault_pki_exporter
+      }
+    }
+    popeye-job = {
+      filename        = "popeye/cloudbuild.yaml"
+      included_files  =  ["popeye/**"]
+      service_account = module.cb_sa.id
+      description     = "Popeye CLI container."
+      template = {
+        branch_name = "^master$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-images"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "popeye/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_popeye
+      }
+    }
+    helm-builder-job = {
+      filename        = "cloud-builder-helm/cloudbuild.yaml"
+      included_files  =  ["cloud-builder-helm/**"]
+      service_account = module.cb_sa.id
+      description     = "Helm Cloud Builder image."
+      template = {
+        branch_name = "^master$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-images"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "cloud-builder-helm/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_helm_builder
+      }
+    }
+    command-runner-job = {
+      filename        = "kube-command-runner/cloudbuild.yaml"
+      included_files  =  ["kube-command-runner/**"]
+      service_account = module.cb_sa.id
+      description     = "Kube command runner deployment."
+      template = {
+        branch_name = "^main$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-assistant"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "kube-command-runner/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_command_runner
+        _CLUSTER_NAME = local.kubert_cluster_name
+        _CLUSTER_LOCATION = local.kubert_cluster_zone
+        _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
+        _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
+        _HELM_BUILDER_IMAGE = local.image_helm_builder
+        _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.name
+      }
+    }
+  }
+}
