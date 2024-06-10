@@ -197,7 +197,7 @@ module "image_triggers" {
       service_account = module.cb_sa.id
       description     = "Kube command runner deployment."
       template = {
-        branch_name = "^master$"
+        branch_name = "^main$"
         project_id  = var.project_id
         repo_name   = "bitbucket_tcinc_kps-assistant"
         tag_name    = null
