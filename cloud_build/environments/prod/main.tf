@@ -199,7 +199,7 @@ module "image_triggers" {
       template = {
         branch_name = "^master$"
         project_id  = var.project_id
-        repo_name   = "bitbucket_tcinc_kps-images"
+        repo_name   = "bitbucket_tcinc_kps-assistant"
         tag_name    = null
       }
       git_file_source = {
@@ -211,9 +211,7 @@ module "image_triggers" {
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone
         _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
-        _INGRESS_URL = "runner.kubert.tekstackapps.com"
         _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
-        _NAMESPACE = "kubert-assistant"
         _HELM_BUILDER_IMAGE = local.image_helm_builder
       }
     }
