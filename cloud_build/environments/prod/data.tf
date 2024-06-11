@@ -48,3 +48,12 @@ data "terraform_remote_state" "helm_repo" {
     prefix = var.data_helm_repo_bucket_prefix
   }
 }
+
+# Retrieve Prom stack from TF state
+data "terraform_remote_state" "prom_stack" {
+  backend = "gcs"
+  config = {
+    bucket = var.data_prom_stack_bucket
+    prefix = var.data_prom_stack_bucket_prefix
+  }
+}

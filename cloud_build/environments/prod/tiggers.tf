@@ -142,6 +142,8 @@ locals {
         _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
         _HELM_BUILDER_IMAGE = local.image_helm_builder
         _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
+        _PROM_LABEL_KEY = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key
+        _PROM_LABEL_VALUE = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
       }
     }
     lobechat-plugin-command-runner-job = {
@@ -167,6 +169,8 @@ locals {
         _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
         _HELM_BUILDER_IMAGE = local.image_helm_builder
         _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
+        _PROM_LABEL_KEY = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key
+        _PROM_LABEL_VALUE = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
       }
     }
     lobechat-job = {
@@ -192,6 +196,8 @@ locals {
         _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
         _HELM_BUILDER_IMAGE = local.image_helm_builder
         _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
+        _PROM_LABEL_KEY = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key
+        _PROM_LABEL_VALUE = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
       }
     }
   }

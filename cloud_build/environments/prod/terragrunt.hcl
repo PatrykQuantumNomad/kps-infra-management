@@ -46,4 +46,8 @@ inputs = {
   # Helm repo state config
   data_helm_repo_bucket        = "tc-tekstack-kps-terraform-state-bucket"
   data_helm_repo_bucket_prefix = "artifact_registry/helm/${local.environment}"
+
+  # Prom stack TF state config
+  data_prom_stack_bucket          = "tc-tekstack-kps-terraform-state-bucket"
+  data_prom_stack_bucket_prefix = "gke/observability/prometheus-stack/${local.environment}"
 }
