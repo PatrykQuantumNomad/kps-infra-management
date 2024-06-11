@@ -50,4 +50,8 @@ inputs = {
   # Prom stack TF state config
   data_prom_stack_bucket          = "tc-tekstack-kps-terraform-state-bucket"
   data_prom_stack_bucket_prefix = "gke/observability/prometheus-stack/${local.environment}"
+
+  # TF state for external secrets management
+  data_es_man_bucket = "tc-tekstack-kps-terraform-state-bucket"
+  data_es_man_bucket_prefix = "gke/security/external_secrets/management/${local.environment}"
 }

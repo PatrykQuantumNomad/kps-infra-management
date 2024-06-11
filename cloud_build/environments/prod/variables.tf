@@ -73,3 +73,13 @@ variable "data_prom_stack_bucket_prefix" {
   description = "Folder for the GCS bucket for Prom Stack deployment."
   type        = string
 }
+
+variable "data_es_man_bucket" {
+  description = "TF state GCS bucket for external secrets management"
+  type        = string
+}
+
+variable "data_es_man_bucket_prefix" {
+  description = "Folder for the GCS bucket for external secrets management"
+  type        = string
+}

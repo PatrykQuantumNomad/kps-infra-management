@@ -198,6 +198,7 @@ locals {
         _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
         _PROM_LABEL_KEY = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key
         _PROM_LABEL_VALUE = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
+        _LOBE_CHAT_SECRET = data.terraform_remote_state.es_man.outputs.lobchat_secret_name
       }
     }
   }
