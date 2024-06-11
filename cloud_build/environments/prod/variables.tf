@@ -83,3 +83,23 @@ variable "data_es_man_bucket_prefix" {
   description = "Folder for the GCS bucket for external secrets management"
   type        = string
 }
+
+variable "data_kc_man_bucket" {
+  description = "TF state GCS bucket for Keycloak management"
+  type        = string
+}
+
+variable "data_kc_man_bucket_prefix" {
+  description = "Folder for the GCS bucket for Keycloak management"
+  type        = string
+}
+
+variable "data_kc_bucket" {
+  description = "TF state GCS bucket for Keycloak"
+  type        = string
+}
+
+variable "data_kc_bucket_prefix" {
+  description = "Folder for the GCS bucket for Keycloak"
+  type        = string
+}

@@ -199,6 +199,8 @@ locals {
         _PROM_LABEL_KEY = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key
         _PROM_LABEL_VALUE = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
         _LOBE_CHAT_SECRET = data.terraform_remote_state.es_man.outputs.lobchat_secret_name
+        _KEYCLOAK_DOMAIN = data.terraform_remote_state.kc.outputs.keycloak_domain
+        _KEYCLOAK_OPS_REALM = data.terraform_remote_state.kc_man.outputs.keycloak_ops_realm
       }
     }
   }

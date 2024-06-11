@@ -54,4 +54,12 @@ inputs = {
   # TF state for external secrets management
   data_es_man_bucket = "tc-tekstack-kps-terraform-state-bucket"
   data_es_man_bucket_prefix = "gke/security/external_secrets/management/${local.environment}"
+
+    # TF state for Keycloak management
+  data_kc_man_bucket = "tc-tekstack-kps-terraform-state-bucket"
+  data_kc_man_bucket_prefix = "gke/security/keycloak/management/${local.environment}/config"
+
+  # TF state for Keycloak
+  data_kc_bucket = "tc-tekstack-kps-terraform-state-bucket"
+  data_kc_bucket_prefix = "gke/security/keycloak/${local.environment}"
 }

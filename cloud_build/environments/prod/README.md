@@ -13,6 +13,10 @@
 | data\_helm\_repo\_bucket\_prefix | The GCS bucket prefix where the Helm repo configuration is stored. | `string` | n/a | yes |
 | data\_ingress\_bucket | The GCS bucket where the Ingress configuration is stored. | `string` | n/a | yes |
 | data\_ingress\_bucket\_prefix | The GCS bucket prefix where the Ingress configuration is stored. | `string` | n/a | yes |
+| data\_kc\_bucket | TF state GCS bucket for Keycloak | `string` | n/a | yes |
+| data\_kc\_bucket\_prefix | Folder for the GCS bucket for Keycloak | `string` | n/a | yes |
+| data\_kc\_man\_bucket | TF state GCS bucket for Keycloak management | `string` | n/a | yes |
+| data\_kc\_man\_bucket\_prefix | Folder for the GCS bucket for Keycloak management | `string` | n/a | yes |
 | data\_prom\_stack\_bucket | TF state GCS bucket for Prom Stack deployment. | `string` | n/a | yes |
 | data\_prom\_stack\_bucket\_prefix | Folder for the GCS bucket for Prom Stack deployment. | `string` | n/a | yes |
 | data\_vpc\_bucket | The GCS bucket where the VPC configuration is stored. | `string` | n/a | yes |
