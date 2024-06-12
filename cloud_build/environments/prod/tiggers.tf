@@ -203,5 +203,53 @@ locals {
         _KEYCLOAK_OPS_REALM = data.terraform_remote_state.kc_man.outputs.keycloak_ops_realm
       }
     }
+    lobechat-plugin-repo-job = {
+      filename        = "lobe-chat-plugin-repo/cloudbuild.yaml"
+      included_files  =  ["lobe-chat-plugin-repo/**"]
+      service_account = module.cb_sa.id
+      description     = "Lobechat Plugin repo deployment."
+      template = {
+        branch_name = "^main$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-assistant"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "lobe-chat-plugin-repo/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _CLUSTER_NAME = local.kubert_cluster_name
+        _CLUSTER_LOCATION = local.kubert_cluster_zone
+        _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
+        _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
+        _HELM_BUILDER_IMAGE = local.image_helm_builder
+        _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
+      }
+    }
+    lobechat-agent-repo-job = {
+      filename        = "lobe-chat-agent-repo/cloudbuild.yaml"
+      included_files  =  ["lobe-chat-agent-repo/**"]
+      service_account = module.cb_sa.id
+      description     = "Lobechat Agent repo deployment."
+      template = {
+        branch_name = "^main$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-assistant"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "lobe-chat-agent-repo/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _CLUSTER_NAME = local.kubert_cluster_name
+        _CLUSTER_LOCATION = local.kubert_cluster_zone
+        _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
+        _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
+        _HELM_BUILDER_IMAGE = local.image_helm_builder
+        _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
+      }
+    }
   }
 }
