@@ -20,6 +20,8 @@ locals {
   image_command_runner          = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/command-runner"
   image_lobechat_command_runner = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-command-runner"
   image_lobechat                = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat"
+
+  image_keycloak_theme          = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/keycloak-theme"
 }
 
 # Create service account for the cloud build triggers
