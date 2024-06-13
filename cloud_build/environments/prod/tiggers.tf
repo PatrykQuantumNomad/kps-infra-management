@@ -251,5 +251,24 @@ locals {
         _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
       }
     }
+    keycloak-theme-job = {
+      filename        = "keycloak-theme/cloudbuild.yaml"
+      included_files  =  ["keycloak-theme/**"]
+      service_account = module.cb_sa.id
+      description     = "keycloak theme container."
+      template = {
+        branch_name = "^master$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-images"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "keycloak-theme/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_keycloak_theme
+      }
+    }
   }
 }
