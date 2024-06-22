@@ -72,6 +72,7 @@ inputs = {
       secondary_ip_ranges = {
         "gke-pods" = "10.12.0.0/21" # CDIR for maxium 2,048 addresses
         "gke-services" = "10.14.0.0/22" # 1024 servies
+        "gke-pods-additional" = "10.16.0.0/21" # CDIR for maxium 2,048 addresses
       }
       iam_bindings = {
         "subnet-1-iam" = {
