@@ -71,7 +71,10 @@ module "bastion" {
     }
   }]
 
-  tags = tolist(data.terraform_remote_state.vpc.outputs.firewall_default_rules["ssh"][0]["target_tags"])
+  tags = concat(
+    tolist(data.terraform_remote_state.vpc.outputs.firewall_default_rules["ssh"][0]["target_tags"]),
+    ["bastion-host"]
+  )
 
   # Define boot disk
   boot_disk = {

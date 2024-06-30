@@ -103,3 +103,62 @@ variable "data_kc_bucket_prefix" {
   description = "Folder for the GCS bucket for Keycloak"
   type        = string
 }
+
+variable "wp_machine_type" {
+  description = "The machine type for the worker pool"
+  type        = string
+}
+
+variable "wp_disk_size" {
+  default = "100"
+  type = number
+}
+
+variable "wp_name" {
+  description = "The name of the worker pool"
+  type        = string
+}
+
+variable "address_type" {
+  type = string
+  default = "INTERNAL"
+}
+variable "purpose" {
+  type = string
+  default = "VPC_PEERING"
+}
+
+variable "allocation_prefix_length" {
+  description = "Prefix length to be determined in the in the VPC Private Service IP Allocation"
+  type = string
+}
+
+variable "cb_prefix_length" {
+  description = "The prefix length used for Cloud Build within the worker pool."
+  type = string
+}
+
+variable "alloc_range_address" {
+  description = "IP Address Range to be determined in the in the VPC Private Service IP Allocation"
+  type = string
+}
+
+variable "wp_range_name" {
+  description = "IP Range for the Private Access Connection for the Cloud Build reservation"
+  type = string
+}
+
+variable "reserved_peering_ranges" {
+  description = "Reserved IP Allocated ranges for the NewtworkingServicesConnection API. This must include the workerpool_range name and other ranges that already exists in the existing connection"
+  type = list(string)
+}
+
+variable "peering_import_custom_routes" {
+  type = bool
+  description = "Set this value True if you want to import the custom routes from the VPC to the Service Provider Network"
+}
+
+variable "peering_export_custom_routes" {
+  type = bool
+  description = "Set this value True if you want to export the custom routes from the VPC to the Service Provider Network"
+}

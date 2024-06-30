@@ -62,4 +62,22 @@ inputs = {
   # TF state for Keycloak
   data_kc_bucket = "tc-tekstack-kps-terraform-state-bucket"
   data_kc_bucket_prefix = "gke/security/keycloak/${local.environment}"
+
+  # Pool config
+  wp_name          = "kubert-pool"
+  wp_disk_size     = 100
+  wp_machine_type  = "e2-standard-8"
+  cb_prefix_length = "24" # Peered network IP range
+
+  # Peering config
+  peering_import_custom_routes = false
+  peering_export_custom_routes = true
+
+  # Address range config
+  wp_range_name            = "cloud-build-allocation"
+  alloc_range_address      = "10.20.0.0" # Begining of the IP range
+  allocation_prefix_length = "23" # IP range
+
+  # Worker pool connection config
+  reserved_peering_ranges  = ["cloud-build-allocation"]
 }
