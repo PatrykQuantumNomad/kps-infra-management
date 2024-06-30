@@ -61,7 +61,7 @@ inputs = {
   subnets = [
     {
       name                  = local.primary_subnet_name
-      ip_cidr_range         = "10.150.0.0/24" # 10.150.0.0 - 10.150.0.255
+      ip_cidr_range         = "10.150.0.0/20" # 10.150.0.0 - 10.150.15.255 / 4096 IPs
       region                = local.region
       description           = "Primary subnet used in the VPC, to deploy most resources."
       flow_logs_config = {
@@ -70,9 +70,8 @@ inputs = {
         metadata             = "INCLUDE_ALL_METADATA"
       }
       secondary_ip_ranges = {
-        "gke-pods" = "10.12.0.0/21" # CDIR for maxium 2,048 addresses
         "gke-services" = "10.14.0.0/22" # 1024 servies
-        "gke-pods-additional" = "10.16.0.0/21" # CDIR for maxium 2,048 addresses
+        "gke-more-pods" = "10.18.0.0/18" # 	10.18.0.0 - 10.18.63.255, 16385 IPs
       }
       iam_bindings = {
         "subnet-1-iam" = {

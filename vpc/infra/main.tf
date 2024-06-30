@@ -27,6 +27,7 @@ module "firewall" {
 
 # Module to create external and internal IP addresses
 module "addresses" {
+  depends_on = [ module.vpc ]
   source     = "../../../../../../modules/net_address"
   project_id = var.project_id       # GCP project ID
 
