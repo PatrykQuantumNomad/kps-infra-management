@@ -63,6 +63,9 @@ inputs = {
   data_kc_bucket = "tc-tekstack-kps-terraform-state-bucket"
   data_kc_bucket_prefix = "gke/security/keycloak/${local.environment}"
 
+  data_bastion_bucket = "tc-tekstack-kps-terraform-state-bucket"
+  data_bastion_bucket_prefix = "bastion/${local.environment}"
+
   # Pool config
   wp_name          = "kubert-pool"
   wp_disk_size     = 100

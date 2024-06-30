@@ -160,6 +160,8 @@ locals {
         _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
         _PROM_LABEL_KEY = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key
         _PROM_LABEL_VALUE = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
+        _BASTION_HOST_NAME = data.terraform_remote_state.bastion.outputs.bastion_name
+        _BASTION_HOST_ZONE = data.terraform_remote_state.bastion.outputs.bastion_zone
       }
     }
     lobechat-plugin-command-runner-job = {

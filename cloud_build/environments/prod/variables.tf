@@ -104,6 +104,17 @@ variable "data_kc_bucket_prefix" {
   type        = string
 }
 
+variable "data_bastion_bucket" {
+  description = "The GCS bucket where the Bastion Host state."
+  type        = string
+}
+
+variable "data_bastion_bucket_prefix" {
+  description = "The GCS bucket prefix where the Bastion Host state folder."
+  type        = string
+}
+
+
 variable "wp_machine_type" {
   description = "The machine type for the worker pool"
   type        = string

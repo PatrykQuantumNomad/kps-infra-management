@@ -85,3 +85,12 @@ data "terraform_remote_state" "kc" {
     prefix = var.data_kc_bucket_prefix
   }
 }
+
+#Retrieve Bastion Host from TF state
+data "terraform_remote_state" "bastion" {
+  backend = "gcs"
+  config = {
+    bucket = var.data_bastion_bucket
+    prefix = var.data_bastion_bucket_prefix
+  }
+}
