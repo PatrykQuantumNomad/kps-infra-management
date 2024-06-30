@@ -189,6 +189,8 @@ locals {
         _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
         _PROM_LABEL_KEY = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key
         _PROM_LABEL_VALUE = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
+        _BASTION_HOST_NAME = data.terraform_remote_state.bastion.outputs.bastion_name
+        _BASTION_HOST_ZONE = data.terraform_remote_state.bastion.outputs.bastion_zone
       }
     }
     lobechat-job = {
@@ -219,6 +221,8 @@ locals {
         _LOBE_CHAT_SECRET = data.terraform_remote_state.es_man.outputs.lobechat_secret_name
         _KEYCLOAK_DOMAIN = data.terraform_remote_state.kc.outputs.keycloak_domain
         _KEYCLOAK_OPS_REALM = data.terraform_remote_state.kc_man.outputs.keycloak_ops_realm
+        _BASTION_HOST_NAME = data.terraform_remote_state.bastion.outputs.bastion_name
+        _BASTION_HOST_ZONE = data.terraform_remote_state.bastion.outputs.bastion_zone
       }
     }
     lobechat-plugin-repo-job = {
@@ -244,6 +248,8 @@ locals {
         _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
         _HELM_BUILDER_IMAGE = local.image_helm_builder
         _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
+        _BASTION_HOST_NAME = data.terraform_remote_state.bastion.outputs.bastion_name
+        _BASTION_HOST_ZONE = data.terraform_remote_state.bastion.outputs.bastion_zone
       }
     }
     lobechat-agent-repo-job = {
@@ -269,6 +275,8 @@ locals {
         _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
         _HELM_BUILDER_IMAGE = local.image_helm_builder
         _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
+        _BASTION_HOST_NAME = data.terraform_remote_state.bastion.outputs.bastion_name
+        _BASTION_HOST_ZONE = data.terraform_remote_state.bastion.outputs.bastion_zone
       }
     }
     keycloak-theme-job = {

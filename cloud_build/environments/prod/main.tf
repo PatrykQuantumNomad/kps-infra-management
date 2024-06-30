@@ -21,7 +21,11 @@ module "cb_sa" {
       "roles/iam.serviceAccountUser",
       "roles/container.developer",
       "roles/cloudbuild.workerPoolUser",
-      "roles/container.admin"
+      "roles/container.admin",
+      "roles/compute.networkAdmin",
+      "roles/iap.tunnelResourceAccessor",
+      "roles/compute.osLogin",
+      "roles/container.clusterAdmin"
     ]
   }
 }

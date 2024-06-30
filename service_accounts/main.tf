@@ -103,3 +103,9 @@ resource "google_project_service" "iam_api" {
   service = "iam.googleapis.com"
   disable_on_destroy = false
 }
+
+resource "google_project_service" "iap_api" {
+  project    = var.project_id
+  service = "iap.googleapis.com"
+  disable_on_destroy = false
+}
