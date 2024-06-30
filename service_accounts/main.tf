@@ -65,3 +65,41 @@ resource "google_service_account_iam_binding" "impersonate_privileged" {
   ]
   depends_on         = [google_service_account.sa_list]
 }
+
+######## Enable APIs
+
+resource "google_project_service" "compute" {
+  project            = var.project_id
+  service            = "compute.googleapis.com"
+  disable_on_destroy = false
+}
+
+resource "google_project_service" "serviceusage" {
+  project            = var.project_id
+  service            = "serviceusage.googleapis.com"
+  disable_on_destroy = false
+}
+
+resource "google_project_service" "cloudresourcemanager" {
+  project            = var.project_id
+  service            = "cloudresourcemanager.googleapis.com"
+  disable_on_destroy = false
+}
+
+resource "google_project_service" "service_networking_api" {
+  project    = var.project_id
+  service = "servicenetworking.googleapis.com"
+  disable_on_destroy = false
+}
+
+resource "google_project_service" "cloud_build_api" {
+  project    = var.project_id
+  service = "cloudbuild.googleapis.com"
+  disable_on_destroy = false
+}
+
+resource "google_project_service" "iam_api" {
+  project    = var.project_id
+  service = "iam.googleapis.com"
+  disable_on_destroy = false
+}
