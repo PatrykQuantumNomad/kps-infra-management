@@ -49,24 +49,3 @@ output "gke_internal_ingress_ip" {
   description = "IP used by GKE interanl load balancer."
   value       =  module.addresses.internal_addresses["${var.gke_internal_ingress_ip_name}"]
 }
-
-
-output "private_pool_peering_vpc_id" {
-  value = module.private_pool_peering_vpc.id
-  description = "Fully qualified network id for cloud build private pool VPC."
-}
-
-output "private_pool_peering_vpc_name" {
-  value = module.private_pool_peering_vpc.name
-  description = "Name of the network for cloud build private pool VPC."
-}
-
-output "worker_pool_cidr" {
-  description = "The IP ranges for the worker pool."
-  value = var.private_pool_address_range
-}
-
-output "kubert_gke_master_cidr_block" {
-  description = "GKE cluster control plan IP range."
-  value = var.kubert_gke_master_cidr_block
-}

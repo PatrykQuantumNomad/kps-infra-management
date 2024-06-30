@@ -83,20 +83,3 @@ module "dns" {
     }
   }
 }
-
-# Module to create the new VPC network for private pool peering
-module "private_pool_peering_vpc" {
-  source     = "../../../../../../modules/net_vpc"
-  project_id = var.project_id                  # GCP project ID
-  name       = var.private_pool_peering_vpc_name # Name of the new VPC
-  mtu        = 1460                            # Maximum Transmission Unit size
-  auto_create_subnetworks = false              # Disable auto-creation of subnets
-  routing_mode = "REGIONAL"                    # Set routing mode to regional
-  subnets = []
-  psa_configs = [{
-    ranges = {
-      "cloud-build" = var.private_pool_address_range
-    }
-    export_routes = true
-  }]
-}

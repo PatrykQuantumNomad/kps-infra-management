@@ -120,18 +120,3 @@ variable "subnets" {
   default  = []
   nullable = false
 }
-
-variable "private_pool_peering_vpc_name" {
-  description = "Name of the private pool peering VPC"
-  type        = string
-}
-
-variable "private_pool_address_range" {
-  description = "Cloud build private pool IP range"
-  type        = string
-}
-
-variable "kubert_gke_master_cidr_block" {
-  description = "The IP address range of the GKE cluster control plane. It must have a /28 prefix"
-  type        = string
-}
