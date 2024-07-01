@@ -154,8 +154,6 @@ locals {
         _IMAGE = local.image_command_runner
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone
-        _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
-        _CLUSTER_ISSUER = data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod
         _HELM_BUILDER_IMAGE = local.image_helm_builder
         _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
         _PROM_LABEL_KEY = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key
