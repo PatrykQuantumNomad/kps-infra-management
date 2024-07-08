@@ -160,6 +160,8 @@ locals {
         _PROM_LABEL_VALUE = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
         _BASTION_HOST_NAME = data.terraform_remote_state.bastion.outputs.bastion_name
         _BASTION_HOST_ZONE = data.terraform_remote_state.bastion.outputs.bastion_zone
+        _KEYCLOAK_DOMAIN = data.terraform_remote_state.kc.outputs.keycloak_domain
+        _KEYCLOAK_OPS_REALM = data.terraform_remote_state.kc_man.outputs.keycloak_ops_realm
       }
     }
     lobechat-plugin-command-runner-job = {
@@ -189,6 +191,8 @@ locals {
         _PROM_LABEL_VALUE = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
         _BASTION_HOST_NAME = data.terraform_remote_state.bastion.outputs.bastion_name
         _BASTION_HOST_ZONE = data.terraform_remote_state.bastion.outputs.bastion_zone
+        _KEYCLOAK_DOMAIN = data.terraform_remote_state.kc.outputs.keycloak_domain
+        _KEYCLOAK_OPS_REALM = data.terraform_remote_state.kc_man.outputs.keycloak_ops_realm
       }
     }
     lobechat-job = {
