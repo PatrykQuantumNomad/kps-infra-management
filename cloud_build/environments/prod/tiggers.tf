@@ -193,6 +193,7 @@ locals {
         _BASTION_HOST_ZONE = data.terraform_remote_state.bastion.outputs.bastion_zone
         _KEYCLOAK_DOMAIN = data.terraform_remote_state.kc.outputs.keycloak_domain
         _KEYCLOAK_OPS_REALM = data.terraform_remote_state.kc_man.outputs.keycloak_ops_realm
+        _LOBE_CHAT_SECRET = data.terraform_remote_state.es_man.outputs.lobechat_secret_name
       }
     }
     lobechat-job = {
