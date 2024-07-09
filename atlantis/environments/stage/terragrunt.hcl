@@ -120,6 +120,6 @@ inputs = {
   iap = {
     app_title          = "Atlantis CI/C Application"
     oauth2_client_name = "Atlantis Ops Client"
-    email              = "patryk@translucentcomputing.com"
+    group              = "devops-crew@translucentcomputing.com"
   }
 }

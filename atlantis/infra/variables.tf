@@ -200,6 +200,7 @@ variable "iap" {
     app_title          = optional(string, "Atlantis Application")
     oauth2_client_name = optional(string, "Ops Client")
     email              = optional(string)
+    group              = optional(string)
   })
   description = "Identity-Aware Proxy for Atlantis in the LB."
   default = {}

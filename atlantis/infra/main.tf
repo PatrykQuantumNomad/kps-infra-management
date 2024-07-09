@@ -90,7 +90,7 @@ resource "google_iap_client" "iap_client" {
 resource "google_iap_web_iam_member" "iap_iam" {
   project = data.google_project.project.project_id
   role    = "roles/iap.httpsResourceAccessor"
-  member  = "user:${var.iap.email}"
+  member  = "group:${var.iap.group}"
 }
 
 # Add a time delay to wait for the MIG to bootstrap
