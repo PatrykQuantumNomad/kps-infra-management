@@ -301,5 +301,27 @@ locals {
         _IMAGE = local.image_keycloak_theme
       }
     }
+    sql-server-data-import = {
+      filename        = "sql-server-import/cloudbuild.yaml"
+      included_files  =  ["sql-server-import/**"]
+      service_account = module.cb_sa.id
+      description     = "Data import for SQL Server Assistant."
+      template = {
+        branch_name = "^master$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-images"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "sql-server-import/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _DATABASE_PASSWORD_KEY = data.terraform_remote_state.sql_server_assistant.outputs.sql_server_root_password_secret_name
+        _IMPORT_DATABASE_NAME = data.terraform_remote_state.sql_server_assistant.outputs.database_name
+        _IMPORT_DATABASE_INSTANCE_NAME = data.terraform_remote_state.sql_server_assistant.outputs.instance_name
+        _IMPORT_USERNAME = data.terraform_remote_state.sql_server_assistant.outputs.sql_server_username
+      }
+    }
   }
 }

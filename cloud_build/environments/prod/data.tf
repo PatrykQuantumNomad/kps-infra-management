@@ -94,3 +94,12 @@ data "terraform_remote_state" "bastion" {
     prefix = var.data_bastion_bucket_prefix
   }
 }
+
+#Retrieve SQL Server for Assistant from TF state
+data "terraform_remote_state" "sql_server_assistant" {
+  backend = "gcs"
+  config = {
+    bucket = var.data_sql_server_assistant_bucket
+    prefix = var.data_sql_server_assistant_bucket_prefix
+  }
+}

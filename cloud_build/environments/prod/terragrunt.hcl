@@ -63,8 +63,13 @@ inputs = {
   data_kc_bucket = "tc-tekstack-kps-terraform-state-bucket"
   data_kc_bucket_prefix = "gke/security/keycloak/${local.environment}"
 
-  data_bastion_bucket = "tc-tekstack-kps-terraform-state-bucket"
+  # TF state for Bastion Host
+  data_bastion_bucket        = "tc-tekstack-kps-terraform-state-bucket"
   data_bastion_bucket_prefix = "bastion/${local.environment}"
+
+  # TF state for SQL Server assistant database
+  data_sql_server_assistant_bucket        = "tc-tekstack-kps-terraform-state-bucket"
+  data_sql_server_assistant_bucket_prefix = "gke/assistant-support/sql-server/${local.environment}/deploy"
 
   # Pool config
   wp_name          = "kubert-pool"

@@ -114,6 +114,16 @@ variable "data_bastion_bucket_prefix" {
   type        = string
 }
 
+variable "data_sql_server_assistant_bucket" {
+  description = "The GCS bucket where the Cloud SQL SQL Server state is."
+  type        = string
+}
+
+variable "data_sql_server_assistant_bucket_prefix" {
+  description = "The GCS bucket prefix where the Cloud SQL SQL Server state folder is."
+  type        = string
+}
+
 
 variable "wp_machine_type" {
   description = "The machine type for the worker pool"
