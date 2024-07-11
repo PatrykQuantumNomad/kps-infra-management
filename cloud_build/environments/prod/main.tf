@@ -25,7 +25,10 @@ module "cb_sa" {
       "roles/compute.networkAdmin",
       "roles/iap.tunnelResourceAccessor",
       "roles/compute.osLogin",
-      "roles/container.clusterAdmin"
+      "roles/container.clusterAdmin",
+      "roles/secretmanager.secretAccessor",
+      "roles/cloudsql.admin",
+      "roles/storage.admin"
     ]
   }
 }

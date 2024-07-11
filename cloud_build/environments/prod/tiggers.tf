@@ -320,6 +320,8 @@ locals {
         _DATABASE_PASSWORD_KEY = data.terraform_remote_state.sql_server_assistant.outputs.sql_server_root_password_secret_name
         _IMPORT_DATABASE_NAME = data.terraform_remote_state.sql_server_assistant.outputs.database_name
         _IMPORT_DATABASE_INSTANCE_NAME = data.terraform_remote_state.sql_server_assistant.outputs.instance_name
+        _IMPORT_DATABASE_INSTANCE_PROJECT = data.terraform_remote_state.sql_server_assistant.outputs.instance_project
+        _IMPORT_DATABASE_INSTANCE_REGION = data.terraform_remote_state.sql_server_assistant.outputs.instance_region
         _IMPORT_USERNAME = data.terraform_remote_state.sql_server_assistant.outputs.sql_server_username
       }
     }
