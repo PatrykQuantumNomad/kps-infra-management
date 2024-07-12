@@ -91,14 +91,51 @@ module "bastion" {
     google-logging-enabled       = var.google_logging_enabled
     google-monitoring-enabled    = var.google_monitoring_enabled
     serial-port-enable           = false
-    startup-script = join("\n", [
-      "#! /bin/bash",
-      "apt-get update",
-      "apt-get install -y bash-completion kubectl dnsutils tinyproxy",
-      "grep -qxF 'Allow localhost' /etc/tinyproxy/tinyproxy.conf || echo 'Allow localhost' >> /etc/tinyproxy/tinyproxy.conf",
-      "chown -R tinyproxy:tinyproxy /var/log/tinyproxy/",
-      "service tinyproxy restart"
-    ])
+    startup-script = <<EOT
+      #! /bin/bash
+      apt-get update
+      apt-get install -y bash-completion kubectl dnsutils tinyproxy curl
+
+      # Update Python libs
+      PYTHON_LOCATION=$(gcloud info --format="value(basic.python_location)")
+      $${PYTHON_LOCATION} -m pip install --root-user-action=ignore --no-input pip
+      $${PYTHON_LOCATION} -m pip install --root-user-action=ignore --no-input numpy
+
+      # Install Cloud SQL Proxy
+      URL="https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.9.0"
+      curl "$URL/cloud-sql-proxy.linux.amd64" -o /usr/local/bin/cloud-sql-proxy
+      chmod +x /usr/local/bin/cloud-sql-proxy
+
+      # Create environment file with placeholders
+      cat <<EOF > /etc/default/cloud-sql-proxy
+DB_INSTANCE_NAME=
+EOF
+
+      # Create systemd service for Cloud SQL Proxy
+      cat <<EOF > /etc/systemd/system/cloud-sql-proxy.service
+[Unit]
+Description=Google Cloud SQL Proxy
+After=network.target
+
+[Service]
+EnvironmentFile=/etc/default/cloud-sql-proxy
+Type=simple
+ExecStart=/usr/local/bin/cloud-sql-proxy --private-ip --address 0.0.0.0 --port 1433 \$${DB_INSTANCE_NAME}
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+      # Reload systemd and enable the service
+      systemctl daemon-reload
+      systemctl enable cloud-sql-proxy
+
+      # Tinyproxy setup
+      grep -qxF 'Allow localhost' /etc/tinyproxy/tinyproxy.conf || echo 'Allow localhost' >> /etc/tinyproxy/tinyproxy.conf
+      chown -R tinyproxy:tinyproxy /var/log/tinyproxy/
+      service tinyproxy restart
+    EOT
   }
 
   service_account = {

@@ -49,6 +49,7 @@ inputs = {
       "roles/monitoring.metricWriter",
       "roles/monitoring.viewer",
       "roles/compute.osLogin",
+      "roles/cloudsql.admin"
     ]
 
   members = [

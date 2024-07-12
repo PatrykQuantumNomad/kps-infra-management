@@ -14,7 +14,7 @@ output "bastion_zone" {
   value       = module.bastion.zone
 }
 
-output "bastion_id" {
+output "bastion_ip" {
   description = "IP of the Bastion host Compute VM"
   value       = module.bastion.internal_ip
 }
@@ -22,6 +22,11 @@ output "bastion_id" {
 output "bastion_ssh_command" {
   description = "gcloud command to ssh and port forward to the bastion host command"
   value       = format("gcloud compute ssh %s --tunnel-through-iap --project %s --zone %s -- -T -L8888:127.0.0.1:8888 -f tail -f /dev/null", module.bastion.name, var.project_id, module.bastion.zone)
+}
+
+output "bastion_ssh" {
+  description = "gcloud command to ssh"
+  value       = format("gcloud compute ssh %s --tunnel-through-iap --project %s --zone %s", module.bastion.name, var.project_id, module.bastion.zone)
 }
 
 output "bastion_kubectl_command" {

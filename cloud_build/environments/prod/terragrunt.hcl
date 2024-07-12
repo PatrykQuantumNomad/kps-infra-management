@@ -78,7 +78,7 @@ inputs = {
   cb_prefix_length = "24" # Peered network IP range
 
   # Peering config
-  peering_import_custom_routes = false
+  peering_import_custom_routes = true
   peering_export_custom_routes = true
 
   # Address range config
