@@ -25,6 +25,8 @@
 | data\_kc\_man\_bucket\_prefix | Folder for the GCS bucket for Keycloak management | `string` | n/a | yes |
 | data\_prom\_stack\_bucket | TF state GCS bucket for Prom Stack deployment. | `string` | n/a | yes |
 | data\_prom\_stack\_bucket\_prefix | Folder for the GCS bucket for Prom Stack deployment. | `string` | n/a | yes |
+| data\_sql\_server\_assistant\_bucket | The GCS bucket where the Cloud SQL SQL Server state is. | `string` | n/a | yes |
+| data\_sql\_server\_assistant\_bucket\_prefix | The GCS bucket prefix where the Cloud SQL SQL Server state folder is. | `string` | n/a | yes |
 | data\_vpc\_bucket | The GCS bucket where the VPC configuration is stored. | `string` | n/a | yes |
 | data\_vpc\_bucket\_prefix | The GCS bucket prefix where the VPC configuration is stored. | `string` | n/a | yes |
 | peering\_export\_custom\_routes | Set this value True if you want to export the custom routes from the VPC to the Service Provider Network | `bool` | n/a | yes |

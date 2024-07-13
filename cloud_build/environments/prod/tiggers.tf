@@ -14,6 +14,7 @@ locals {
   image_helm_builder            = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/helm-builder"
 
   image_command_runner          = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/command-runner"
+  image_sql_command_runner      = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/mssql-command-runner"
   image_lobechat_command_runner = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-command-runner"
   image_lobechat                = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat"
   image_lobechat_plugin_repo    = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-repo"
@@ -323,6 +324,39 @@ locals {
         _IMPORT_DATABASE_INSTANCE_PROJECT = data.terraform_remote_state.sql_server_assistant.outputs.instance_project
         _IMPORT_DATABASE_INSTANCE_REGION = data.terraform_remote_state.sql_server_assistant.outputs.instance_region
         _IMPORT_USERNAME = data.terraform_remote_state.sql_server_assistant.outputs.sql_server_username
+      }
+    }
+    mssql-command-runner-job = {
+      filename        = "sql-server-runner/cloudbuild.yaml"
+      included_files  =  ["sql-server-runner/**"]
+      service_account = module.cb_sa.id
+      description     = "Kubert MS SQL command runner deployment."
+      template = {
+        branch_name = "^main$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kps-assistant"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "sql-server-runner/cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE = local.image_sql_command_runner
+        _CLUSTER_NAME = local.kubert_cluster_name
+        _CLUSTER_LOCATION = local.kubert_cluster_zone
+        _HELM_BUILDER_IMAGE = local.image_helm_builder
+        _HELM_REPO = data.terraform_remote_state.helm_repo.outputs.image_path
+        _PROM_LABEL_KEY = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key
+        _PROM_LABEL_VALUE = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
+        _BASTION_HOST_NAME = data.terraform_remote_state.bastion.outputs.bastion_name
+        _BASTION_HOST_ZONE = data.terraform_remote_state.bastion.outputs.bastion_zone
+        _LOBE_CHAT_SECRET = data.terraform_remote_state.es_man.outputs.lobechat_secret_name
+        _IMPORT_DATABASE_NAME = data.terraform_remote_state.sql_server_assistant.outputs.database_name
+        _IMPORT_DATABASE_INSTANCE_NAME = data.terraform_remote_state.sql_server_assistant.outputs.instance_name
+        _IMPORT_DATABASE_INSTANCE_PROJECT = data.terraform_remote_state.sql_server_assistant.outputs.instance_project
+        _IMPORT_DATABASE_INSTANCE_REGION = data.terraform_remote_state.sql_server_assistant.outputs.instance_region
+        _DATABASE_SECRET = data.terraform_remote_state.sql_server_assistant.outputs.sgl_server_kubernetes_secret_name
       }
     }
   }

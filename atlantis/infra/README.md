@@ -34,7 +34,7 @@
 | google\_logging\_use\_fluentbit | Enable Google Cloud Logging using Fluent Bit | `bool` | `false` | no |
 | google\_monitoring\_enabled | Enable Google Cloud Monitoring | `bool` | `true` | no |
 | group | User group that has access to workstation cluster and config. | `string` | n/a | yes |
-| iap | Identity-Aware Proxy for Atlantis in the LB. | <pre>object({<br>    app_title          = optional(string, "Atlantis Application")<br>    oauth2_client_name = optional(string, "Ops Client")<br>    email              = optional(string)<br>  })</pre> | `{}` | no |
+| iap | Identity-Aware Proxy for Atlantis in the LB. | <pre>object({<br>    app_title          = optional(string, "Atlantis Application")<br>    oauth2_client_name = optional(string, "Ops Client")<br>    email              = optional(string)<br>    group              = optional(string)<br>  })</pre> | `{}` | no |
 | impersonate\_account | The service account that TF used for Google provider. | `string` | n/a | yes |
 | instance\_group\_name | Field that carries the instance group name | `string` | n/a | yes |
 | instance\_group\_port\_name | Field that carries the instance group port name | `string` | n/a | yes |
