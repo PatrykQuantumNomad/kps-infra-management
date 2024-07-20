@@ -357,6 +357,7 @@ locals {
         _IMPORT_DATABASE_INSTANCE_PROJECT = data.terraform_remote_state.sql_server_assistant.outputs.instance_project
         _IMPORT_DATABASE_INSTANCE_REGION = data.terraform_remote_state.sql_server_assistant.outputs.instance_region
         _DATABASE_SECRET = data.terraform_remote_state.sql_server_assistant.outputs.sgl_server_kubernetes_secret_name
+        _EXPORT_BUCKET = data.terraform_remote_state.sql_server_assistant.outputs.kubert_assistant_mssql_agent_bucket_name
       }
     }
   }
