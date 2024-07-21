@@ -23,3 +23,8 @@ output "name" {
   description = "Repository name."
   value       = google_artifact_registry_repository.registry.name
 }
+
+output "repository" {
+  description = "Repository object."
+  value       = google_artifact_registry_repository.registry
+}

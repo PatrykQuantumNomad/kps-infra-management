@@ -31,9 +31,7 @@ inputs = {
   location    = local.region
   name        = "tc-tekstack-kps-${local.short_region}-docker-images"
   description = "Docker repository storing KPS images."
-  format = {
-    docker = {}
-  }
+  format = { docker = { standard = {} } }
   cleanup_policy_dry_run = false
   cleanup_policies = {
     keep-5-versions = {
