@@ -13,6 +13,15 @@ data "terraform_remote_state" "artifact_registry" {
   }
 }
 
+# Retrieve public artifact registry from TF state
+data "terraform_remote_state" "artifact_registry_public" {
+  backend = "gcs"
+  config = {
+    bucket = var.data_ar_public_bucket
+    prefix = var.data_ar_public_bucket_prefix
+  }
+}
+
 # Retrieve Ingress from TF state
 data "terraform_remote_state" "ingress" {
   backend = "gcs"

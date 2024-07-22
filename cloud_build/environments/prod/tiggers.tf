@@ -14,6 +14,8 @@ locals {
   image_helm_builder            = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/helm-builder"
 
   image_command_runner          = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/command-runner"
+  image_command_runner_public   = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/command-runner"
+
   image_sql_command_runner      = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/mssql-command-runner"
   image_lobechat_command_runner = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-command-runner"
   image_lobechat                = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat"
@@ -23,24 +25,6 @@ locals {
   image_keycloak_theme          = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/keycloak-theme"
 
   triggers = {
-    # developer-tools = {
-    #   filename        = "cloudbuild.yaml"
-    #   included_files  = null
-    #   service_account = module.cb_sa.id
-    #   template = {
-    #     branch_name = "^master$"
-    #     project_id  = var.project_id
-    #     repo_name   = "bitbucket_tcinc_iac-developer-tools"
-    #     tag_name    = null
-    #   }
-    #   git_file_source = {
-    #     path      = "cloudbuild.yaml"
-    #     repo_type = "CLOUD_SOURCE_REPOSITORIES"
-    #   }
-    #   substitutions = {
-    #     _IMAGE = local.image_developer_tools
-    #   }
-    # }
     atlantis = {
       filename        = "atlantis-vm/cloudbuild.yaml"
       included_files  =  ["atlantis-vm/**", "common/**"]
@@ -153,6 +137,7 @@ locals {
       }
       substitutions = {
         _IMAGE = local.image_command_runner
+        _IMAGE_PUBLIC = local.image_command_runner_public
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone
         _HELM_BUILDER_IMAGE = local.image_helm_builder
