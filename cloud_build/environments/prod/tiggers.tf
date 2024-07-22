@@ -17,10 +17,18 @@ locals {
   image_command_runner_public   = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/command-runner"
 
   image_sql_command_runner      = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/mssql-command-runner"
-  image_lobechat_command_runner = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-command-runner"
+
+  image_lobechat_command_runner        = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-command-runner"
+  image_lobechat_command_runner_public = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/lobechat-plugin-command-runner"
+
   image_lobechat                = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat"
-  image_lobechat_plugin_repo    = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-repo"
-  image_lobechat_agent_repo     = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-agent-repo"
+  image_lobechat_public         = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/lobechat"
+
+  image_lobechat_plugin_repo        = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-repo"
+  image_lobechat_plugin_repo_public = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/lobechat-plugin-repo"
+
+  image_lobechat_agent_repo        = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-agent-repo"
+  image_lobechat_agent_repo_public = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/lobechat-agent-repo"
 
   image_keycloak_theme          = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/keycloak-theme"
 
@@ -167,6 +175,7 @@ locals {
       }
       substitutions = {
         _IMAGE = local.image_lobechat_command_runner
+        _IMAGE_PUBLIC = local.image_lobechat_command_runner_public
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone
         _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
@@ -199,6 +208,7 @@ locals {
       }
       substitutions = {
         _IMAGE = local.image_lobechat
+        _IMAGE_PUBLIC = local.image_lobechat_public
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone
         _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
@@ -231,6 +241,7 @@ locals {
       }
       substitutions = {
         _IMAGE = local.image_lobechat_plugin_repo
+        _IMAGE_PUBLIC = local.image_lobechat_plugin_repo_public
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone
         _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
@@ -258,6 +269,7 @@ locals {
       }
       substitutions = {
         _IMAGE = local.image_lobechat_agent_repo
+        _IMAGE_PUBLIC = local.image_lobechat_agent_repo_public
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone
         _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
