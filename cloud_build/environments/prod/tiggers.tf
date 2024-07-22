@@ -32,7 +32,7 @@ locals {
 
   image_keycloak_theme          = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/keycloak-theme"
 
-  cloud_build_ssh_key_secret_id = data.terraform_remote_state.bastion.outputs.cloud_build_ssh_key_secret_id
+  cloud_build_ssh_key_secret_name = data.terraform_remote_state.bastion.outputs.cloud_build_ssh_key_secret_name
 
   triggers = {
     atlantis = {
@@ -146,7 +146,7 @@ locals {
         repo_type = "CLOUD_SOURCE_REPOSITORIES"
       }
       substitutions = {
-        _SSH_KEY_SECRET_ID = local.cloud_build_ssh_key_secret_id
+        _SSH_KEY_SECRET_NAME = local.cloud_build_ssh_key_secret_name
         _IMAGE = local.image_command_runner
         _IMAGE_PUBLIC = local.image_command_runner_public
         _CLUSTER_NAME = local.kubert_cluster_name
@@ -177,7 +177,7 @@ locals {
         repo_type = "CLOUD_SOURCE_REPOSITORIES"
       }
       substitutions = {
-        _SSH_KEY_SECRET_ID = local.cloud_build_ssh_key_secret_id
+        _SSH_KEY_SECRET_NAME = local.cloud_build_ssh_key_secret_name
         _IMAGE = local.image_lobechat_command_runner
         _IMAGE_PUBLIC = local.image_lobechat_command_runner_public
         _CLUSTER_NAME = local.kubert_cluster_name
@@ -211,7 +211,7 @@ locals {
         repo_type = "CLOUD_SOURCE_REPOSITORIES"
       }
       substitutions = {
-        _SSH_KEY_SECRET_ID = local.cloud_build_ssh_key_secret_id
+        _SSH_KEY_SECRET_NAME = local.cloud_build_ssh_key_secret_name
         _IMAGE = local.image_lobechat
         _IMAGE_PUBLIC = local.image_lobechat_public
         _CLUSTER_NAME = local.kubert_cluster_name
@@ -245,7 +245,7 @@ locals {
         repo_type = "CLOUD_SOURCE_REPOSITORIES"
       }
       substitutions = {
-        _SSH_KEY_SECRET_ID = local.cloud_build_ssh_key_secret_id
+        _SSH_KEY_SECRET_NAME = local.cloud_build_ssh_key_secret_name
         _IMAGE = local.image_lobechat_plugin_repo
         _IMAGE_PUBLIC = local.image_lobechat_plugin_repo_public
         _CLUSTER_NAME = local.kubert_cluster_name
@@ -274,7 +274,7 @@ locals {
         repo_type = "CLOUD_SOURCE_REPOSITORIES"
       }
       substitutions = {
-        _SSH_KEY_SECRET_ID = local.cloud_build_ssh_key_secret_id
+        _SSH_KEY_SECRET_NAME = local.cloud_build_ssh_key_secret_name
         _IMAGE = local.image_lobechat_agent_repo
         _IMAGE_PUBLIC = local.image_lobechat_agent_repo_public
         _CLUSTER_NAME = local.kubert_cluster_name
@@ -346,7 +346,7 @@ locals {
         repo_type = "CLOUD_SOURCE_REPOSITORIES"
       }
       substitutions = {
-        _SSH_KEY_SECRET_ID = local.cloud_build_ssh_key_secret_id
+        _SSH_KEY_SECRET_NAME = local.cloud_build_ssh_key_secret_name
         _IMAGE = local.image_sql_command_runner
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone

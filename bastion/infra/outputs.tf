@@ -34,7 +34,7 @@ output "bastion_kubectl_command" {
   value       = "HTTPS_PROXY=localhost:8888 kubectl get pods --all-namespaces"
 }
 
-output "cloud_build_ssh_key_secret_id" {
+output "cloud_build_ssh_key_secret_name" {
   description = "Id of the Google Cloud secret that contains the SSH key to be used by Cloud Build."
-  value = google_secret_manager_secret.ssh_key.id
+  value = var.cloud_build_ssh_key_secret_name
 }

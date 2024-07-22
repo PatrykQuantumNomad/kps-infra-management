@@ -3,6 +3,7 @@
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| cloud\_build\_ssh\_key\_secret\_name | Secret name of for the SSH key that is to be used with Cloud Build. | `string` | n/a | yes |
 | data\_vpc\_bucket | The GCS bucket where the VPC configuration is stored. | `string` | n/a | yes |
 | data\_vpc\_bucket\_prefix | The GCS bucket prefix where the VPC configuration is stored. | `string` | n/a | yes |
 | environment | The deployment environment. | `string` | n/a | yes |
@@ -27,5 +28,6 @@
 | bastion\_ssh | gcloud command to ssh |
 | bastion\_ssh\_command | gcloud command to ssh and port forward to the bastion host command |
 | bastion\_zone | Location of bastion host |
+| cloud\_build\_ssh\_key\_secret\_name | Id of the Google Cloud secret that contains the SSH key to be used by Cloud Build. |
 
 <!-- END OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
