@@ -19,16 +19,16 @@ locals {
   image_sql_command_runner      = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/mssql-command-runner"
 
   image_lobechat_command_runner        = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-command-runner"
-  image_lobechat_command_runner_public = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/lobechat-plugin-command-runner"
+  image_lobechat_command_runner_public = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/plugin-gateway"
 
   image_lobechat                = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat"
   image_lobechat_public         = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/lobechat"
 
   image_lobechat_plugin_repo        = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-repo"
-  image_lobechat_plugin_repo_public = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/lobechat-plugin-repo"
+  image_lobechat_plugin_repo_public = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/plugin-repo"
 
   image_lobechat_agent_repo        = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-agent-repo"
-  image_lobechat_agent_repo_public = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/lobechat-agent-repo"
+  image_lobechat_agent_repo_public = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/agent-repo"
 
   image_keycloak_theme          = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/keycloak-theme"
 
