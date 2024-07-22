@@ -19,6 +19,7 @@ locals {
 
   terraform_version         = local.environment_vars.locals.terraform_version
   provider_google_version   = local.environment_vars.locals.provider_google_version
+  provider_tls              = local.environment_vars.locals.provider_tls
 }
 
 
@@ -56,6 +57,10 @@ terraform {
       source = "hashicorp/google-beta"
       version = "${local.provider_google_version}"
     }
+    tls = {
+      source = "hashicorp/tls"
+      version = "${local.provider_tls}"
+    }
   }
 }
 EOF
@@ -78,6 +83,9 @@ provider "google-beta" {
   region      = "${local.region}"
   zone        = "${local.zone1}"
   impersonate_service_account = "${local.service_account}"
+}
+
+provider "tls" {
 }
 EOF
 }

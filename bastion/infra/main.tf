@@ -33,6 +33,12 @@ module "sa" {
   }
 }
 
+# Generate SSH key pair
+resource "tls_private_key" "ssh_key" {
+  algorithm = "RSA"
+  rsa_bits  = 2048
+}
+
 # Create internal addresses
 module "bastion_address" {
   source     = "../../../../../../modules/net_address"
@@ -91,6 +97,7 @@ module "bastion" {
     google-logging-enabled       = var.google_logging_enabled
     google-monitoring-enabled    = var.google_monitoring_enabled
     serial-port-enable           = false
+    ssh-keys       = "cloud-build:${tls_private_key.ssh_key.public_key_openssh}"
     startup-script = <<EOT
       #! /bin/bash
       apt-get update
@@ -158,4 +165,23 @@ resource "google_iap_tunnel_instance_iam_binding" "enable_iap" {
   instance = module.bastion.name
   role     = "roles/iap.tunnelResourceAccessor"
   members  = var.members
+}
+
+# Store the private key in Google Cloud Secret Manager
+resource "google_secret_manager_secret" "ssh_key" {
+  secret_id = var.cloud_build_ssh_key_secret_name
+  labels = {
+    project = "kps"
+  }
+  replication {
+    user_managed {
+      replicas {
+        location = var.region
+      }
+    }
+  }
+}
+resource "google_secret_manager_secret_version" "ssh_key_version" {
+  secret      = google_secret_manager_secret.ssh_key.id
+  secret_data = tls_private_key.ssh_key.private_key_pem
 }
