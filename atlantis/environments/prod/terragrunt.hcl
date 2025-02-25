@@ -88,6 +88,7 @@ inputs = {
     "bitbucket.org/tcinc/kps-observability-package",
     "bitbucket.org/tcinc/kps-assistant",
     "bitbucket.org/tcinc/kps-assistant-support",
+    "bitbucket.org/tcinc/kps-langflow",
   ]
   atlantis_port               = 5000
   atlantis_data_dir           = "/home/atlantis"
