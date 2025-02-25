@@ -31,7 +31,5 @@ inputs = {
   location    = local.region
   name        = "tc-tekstack-kps-${local.short_region}-helm"
   description = "KPS Helm repository."
-  format = {
-    docker = {}
-  }
+  format = { docker = { standard = {} } }
 }

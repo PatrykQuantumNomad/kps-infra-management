@@ -60,4 +60,6 @@ inputs = {
   google_logging_enabled    = true
 
   instance_type    = "e2-micro"
+
+  cloud_build_ssh_key_secret_name = "tc-tekstack-kps-prod-cloud-build-ssh-key-sm"
 }

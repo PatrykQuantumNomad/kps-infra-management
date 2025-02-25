@@ -28,8 +28,14 @@ inputs = {
   environment           = local.environment
   project_id            = local.project_id
   region                = local.region
+
+  # Artifact registry TF state config
   data_ar_bucket        = local.bucket_name
   data_ar_bucket_prefix = "artifact_registry/container/${local.environment}"
+
+  # Public artifact registry TF state config
+  data_ar_public_bucket        = local.bucket_name
+  data_ar_public_bucket_prefix = "artifact_registry/container_public/${local.environment}"
 
   # Ingress TF state config
   data_ingress_bucket        = "tc-tekstack-kps-terraform-state-bucket"

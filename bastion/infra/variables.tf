@@ -70,3 +70,8 @@ variable "google_logging_enabled" {
   description = "Enable Google Cloud Logging"
   default     = true
 }
+
+variable "cloud_build_ssh_key_secret_name" {
+  type = string
+  description = "Secret name of for the SSH key that is to be used with Cloud Build."
+}

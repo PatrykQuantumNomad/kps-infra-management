@@ -9,6 +9,8 @@
 | cb\_prefix\_length | The prefix length used for Cloud Build within the worker pool. | `string` | n/a | yes |
 | data\_ar\_bucket | The GCS bucket where the Artifact Registry configuration is stored. | `string` | n/a | yes |
 | data\_ar\_bucket\_prefix | The GCS bucket prefix where the Artifact Registry configuration is stored. | `string` | n/a | yes |
+| data\_ar\_public\_bucket | The GCS bucket where the public Artifact Registry configuration is stored. | `string` | n/a | yes |
+| data\_ar\_public\_bucket\_prefix | The GCS bucket prefix where the public Artifact Registry configuration is stored. | `string` | n/a | yes |
 | data\_bastion\_bucket | The GCS bucket where the Bastion Host state. | `string` | n/a | yes |
 | data\_bastion\_bucket\_prefix | The GCS bucket prefix where the Bastion Host state folder. | `string` | n/a | yes |
 | data\_certs\_bucket | The GCS bucket where the Certs configuration is stored. | `string` | n/a | yes |

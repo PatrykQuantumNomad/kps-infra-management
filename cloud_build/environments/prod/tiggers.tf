@@ -14,33 +14,27 @@ locals {
   image_helm_builder            = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/helm-builder"
 
   image_command_runner          = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/command-runner"
+  image_command_runner_public   = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/command-runner"
+
   image_sql_command_runner      = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/mssql-command-runner"
-  image_lobechat_command_runner = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-command-runner"
+
+  image_lobechat_command_runner        = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-command-runner"
+  image_lobechat_command_runner_public = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/plugin-gateway"
+
   image_lobechat                = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat"
-  image_lobechat_plugin_repo    = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-repo"
-  image_lobechat_agent_repo     = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-agent-repo"
+  image_lobechat_public         = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/lobechat"
+
+  image_lobechat_plugin_repo        = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-plugin-repo"
+  image_lobechat_plugin_repo_public = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/plugin-repo"
+
+  image_lobechat_agent_repo        = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/lobechat-agent-repo"
+  image_lobechat_agent_repo_public = "${data.terraform_remote_state.artifact_registry_public.outputs.image_path}/agent-repo"
 
   image_keycloak_theme          = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/keycloak-theme"
 
+  cloud_build_ssh_key_secret_name = data.terraform_remote_state.bastion.outputs.cloud_build_ssh_key_secret_name
+
   triggers = {
-    # developer-tools = {
-    #   filename        = "cloudbuild.yaml"
-    #   included_files  = null
-    #   service_account = module.cb_sa.id
-    #   template = {
-    #     branch_name = "^master$"
-    #     project_id  = var.project_id
-    #     repo_name   = "bitbucket_tcinc_iac-developer-tools"
-    #     tag_name    = null
-    #   }
-    #   git_file_source = {
-    #     path      = "cloudbuild.yaml"
-    #     repo_type = "CLOUD_SOURCE_REPOSITORIES"
-    #   }
-    #   substitutions = {
-    #     _IMAGE = local.image_developer_tools
-    #   }
-    # }
     atlantis = {
       filename        = "atlantis-vm/cloudbuild.yaml"
       included_files  =  ["atlantis-vm/**", "common/**"]
@@ -152,7 +146,9 @@ locals {
         repo_type = "CLOUD_SOURCE_REPOSITORIES"
       }
       substitutions = {
+        _SSH_KEY_SECRET_NAME = local.cloud_build_ssh_key_secret_name
         _IMAGE = local.image_command_runner
+        _IMAGE_PUBLIC = local.image_command_runner_public
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone
         _HELM_BUILDER_IMAGE = local.image_helm_builder
@@ -181,7 +177,9 @@ locals {
         repo_type = "CLOUD_SOURCE_REPOSITORIES"
       }
       substitutions = {
+        _SSH_KEY_SECRET_NAME = local.cloud_build_ssh_key_secret_name
         _IMAGE = local.image_lobechat_command_runner
+        _IMAGE_PUBLIC = local.image_lobechat_command_runner_public
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone
         _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
@@ -213,7 +211,9 @@ locals {
         repo_type = "CLOUD_SOURCE_REPOSITORIES"
       }
       substitutions = {
+        _SSH_KEY_SECRET_NAME = local.cloud_build_ssh_key_secret_name
         _IMAGE = local.image_lobechat
+        _IMAGE_PUBLIC = local.image_lobechat_public
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone
         _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
@@ -245,7 +245,9 @@ locals {
         repo_type = "CLOUD_SOURCE_REPOSITORIES"
       }
       substitutions = {
+        _SSH_KEY_SECRET_NAME = local.cloud_build_ssh_key_secret_name
         _IMAGE = local.image_lobechat_plugin_repo
+        _IMAGE_PUBLIC = local.image_lobechat_plugin_repo_public
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone
         _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
@@ -272,7 +274,9 @@ locals {
         repo_type = "CLOUD_SOURCE_REPOSITORIES"
       }
       substitutions = {
+        _SSH_KEY_SECRET_NAME = local.cloud_build_ssh_key_secret_name
         _IMAGE = local.image_lobechat_agent_repo
+        _IMAGE_PUBLIC = local.image_lobechat_agent_repo_public
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone
         _INGRESS_CLASS_NAME = data.terraform_remote_state.ingress.outputs.ingress_class_name
@@ -342,6 +346,7 @@ locals {
         repo_type = "CLOUD_SOURCE_REPOSITORIES"
       }
       substitutions = {
+        _SSH_KEY_SECRET_NAME = local.cloud_build_ssh_key_secret_name
         _IMAGE = local.image_sql_command_runner
         _CLUSTER_NAME = local.kubert_cluster_name
         _CLUSTER_LOCATION = local.kubert_cluster_zone
@@ -357,6 +362,7 @@ locals {
         _IMPORT_DATABASE_INSTANCE_PROJECT = data.terraform_remote_state.sql_server_assistant.outputs.instance_project
         _IMPORT_DATABASE_INSTANCE_REGION = data.terraform_remote_state.sql_server_assistant.outputs.instance_region
         _DATABASE_SECRET = data.terraform_remote_state.sql_server_assistant.outputs.sgl_server_kubernetes_secret_name
+        _EXPORT_BUCKET = data.terraform_remote_state.sql_server_assistant.outputs.kubert_assistant_mssql_agent_bucket_name
       }
     }
   }
