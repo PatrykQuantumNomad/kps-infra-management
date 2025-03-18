@@ -34,6 +34,14 @@ locals {
 
   cloud_build_ssh_key_secret_name = data.terraform_remote_state.bastion.outputs.cloud_build_ssh_key_secret_name
 
+  # LangFlow config
+  langflow_frontend_image = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/langflow-frontend"
+  langflow_backend_image  = "${data.terraform_remote_state.artifact_registry.outputs.image_path}/langflow-backend"
+  langflow_frontend_uid   = 10000
+  langflow_backend_uid    = 10000
+  langflow_frontend_gid   = 10000
+  langflow_backend_gid    = 10000
+
   triggers = {
     atlantis = {
       filename        = "atlantis-vm/cloudbuild.yaml"
@@ -363,6 +371,30 @@ locals {
         _IMPORT_DATABASE_INSTANCE_REGION = data.terraform_remote_state.sql_server_assistant.outputs.instance_region
         _DATABASE_SECRET = data.terraform_remote_state.sql_server_assistant.outputs.sgl_server_kubernetes_secret_name
         _EXPORT_BUCKET = data.terraform_remote_state.sql_server_assistant.outputs.kubert_assistant_mssql_agent_bucket_name
+      }
+    }
+    langflow-job = {
+      filename        = "cloudbuild.yaml"
+      included_files  =  []
+      service_account = module.cb_sa.id
+      description = "LangFlow IaC CI/CD"
+      template = {
+        branch_name = "^main$"
+        project_id  = var.project_id
+        repo_name   = "bitbucket_tcinc_kubert-langflow"
+        tag_name    = null
+      }
+      git_file_source = {
+        path      = "cloudbuild.yaml"
+        repo_type = "CLOUD_SOURCE_REPOSITORIES"
+      }
+      substitutions = {
+        _IMAGE_FRONTEND = local.langflow_frontend_image
+        _IMAGE_BACKEND  = local.langflow_backend_image
+        _FRONTEND_UID   = local.langflow_frontend_uid
+        _FRONTEND_GID   = local.langflow_frontend_gid
+        _BACKEND_UID    = local.langflow_backend_uid
+        _BACKEND_GID    = local.langflow_backend_gid
       }
     }
   }
